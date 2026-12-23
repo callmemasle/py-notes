@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Py43 · Задачи Python</title>
+<style>
+  /* Все состояния работают на 100% ЧИСТОМ CSS (без JS — работает даже в iOS Quick Look / Telegram / Файлы!) */
+  .state-input {
+    position: fixed;
+    opacity: 0;
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+  }
+
+  :root {
+    --bg: #000000;
+    --surface: #11161e;
+    --surface2: #1c2533;
+    --border: #2e3b4e;
+    --text: #f3f6fa;
+    --muted: #a3b4c8;
+    --code-bg: #090d12;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --scale: 1;
+  }
+
+  /* Чистый CSS-масштаб */
+  #z-sm:checked ~ .app { --scale: 0.85; }
+  #z-md:checked ~ .app { --scale: 1.00; }
+  #z-lg:checked ~ .app { --scale: 1.25; }
+  #z-xl:checked ~ .app { --scale: 1.50; }
+
+  #z-sm:checked ~ .app label[for="z-sm"],
+  #z-md:checked ~ .app label[for="z-md"],
+  #z-lg:checked ~ .app label[for="z-lg"],
+  #z-xl:checked ~ .app label[for="z-xl"],
+  #g-all:checked ~ .app label[for="g-all"],
+  #g-1:checked ~ .app label[for="g-1"],
+  #g-2:checked ~ .app label[for="g-2"],
+  #g-3:checked ~ .app label[for="g-3"],
+  #g-4:checked ~ .app label[for="g-4"],
+  #g-5:checked ~ .app label[for="g-5"],
+  #g-6:checked ~ .app label[for="g-6"],
+  #opt-wrap:checked ~ .app label[for="opt-wrap"],
+  #opt-light:checked ~ .app label[for="opt-light"] {
+    background: var(--accent);
+    color: #000000;
+    border-color: var(--accent);
+  }
+
+  /* Чистый CSS-переключатель светлой темы */
+  #opt-light:checked ~ .app {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface2: #e9eff6;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --code-bg: #f8fafc;
+    --accent: #0284c7;
+    --green: #059669;
+  }
+
+  /* Чистый CSS-перенос строк кода */
+  #opt-wrap:checked ~ .app pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Чистый CSS-фильтр по группам заданий (работает БЕЗ JS!) */
+  #g-1:checked ~ .app .card:not(.g1),
+  #g-2:checked ~ .app .card:not(.g2),
+  #g-3:checked ~ .app .card:not(.g3),
+  #g-4:checked ~ .app .card:not(.g4),
+  #g-5:checked ~ .app .card:not(.g5),
+  #g-6:checked ~ .app .card:not(.g6) {
+    display: none;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    background: #000;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  }
+  .app {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: calc(10px + env(safe-area-inset-top)) 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Живой поиск показывается только когда JS реально активен (в Safari / браузере) */
+  .search-row {
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .js-on .search-row {
+    display: flex;
+  }
+  .nojs-hint {
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .js-on .nojs-hint {
+    display: none;
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1;
+  }
+  #q {
+    width: 100%;
+    height: 44px;
+    padding: 0 38px 0 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--code-bg);
+    color: var(--text);
+    font-size: 16px;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  #q:focus { border-color: var(--accent); }
+  .clear-btn {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .clear-btn.show { display: flex; }
+  .cnt {
+    flex: 0 0 auto;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 700;
+    min-width: 44px;
+    text-align: right;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .controls::-webkit-scrollbar { display: none; }
+
+  .pill {
+    flex: 0 0 auto;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Быстрый указатель тем и номеров (чистые ссылки <a href> — работают АБСОЛЮТНО везде!) */
+  .nav-box {
+    max-width: 960px;
+    margin: 10px auto 0;
+    padding: 0 10px;
+  }
+  details.quick-index {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  details.quick-index summary {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    cursor: pointer;
+    list-style: none;
+  }
+  details.quick-index summary::-webkit-details-marker { display: none; }
+  .qtags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .qtag {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .ntags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .ntag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    color: var(--green);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  main {
+    max-width: 960px;
+    margin: 10px auto 0;
+    padding: 0 10px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 820px) {
+    main { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-margin-top: 155px;
+  }
+  .card.js-hidden { display: none !important; }
+  .card.js-shown { display: flex !important; }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .num {
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: rgba(52, 211, 153, 0.18);
+    color: var(--green);
+    font-size: calc(15px * var(--scale));
+    font-weight: 800;
+  }
+  .dt {
+    font-size: calc(13px * var(--scale));
+    color: var(--muted);
+  }
+  .top-link {
+    margin-left: auto;
+    padding: 4px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .title {
+    margin: 2px 0 0;
+    flex: 1 1 100%;
+    font-size: calc(16.5px * var(--scale));
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  pre {
+    margin: 0;
+    padding: 12px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: calc(15.5px * var(--scale));
+    line-height: 1.48;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: pre;
+    tab-size: 4;
+  }
+
+  details.expl {
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+  details.expl summary {
+    font-size: calc(14.5px * var(--scale));
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+    list-style: none;
+  }
+  details.expl summary::-webkit-details-marker { display: none; }
+  details.expl summary::before { content: "▸ "; }
+  details.expl[open] summary::before { content: "▾ "; }
+  details.expl p {
+    margin: 8px 0 0;
+    font-size: calc(15px * var(--scale));
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .empty-msg {
+    display: none;
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .empty-msg.show { display: block; }
+</style>
+<meta name="apple-mobile-web-app-title" content="Py43">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+</head>
+<body id="top">
+
+<!-- Скрытые CSS-состояния: работают на iPhone ДАЖЕ при отключённом JS (Telegram / Файлы / Quick Look) -->
+<input class="state-input" type="radio" name="zoom" id="z-sm">
+<input class="state-input" type="radio" name="zoom" id="z-md" checked>
+<input class="state-input" type="radio" name="zoom" id="z-lg">
+<input class="state-input" type="radio" name="zoom" id="z-xl">
+
+<input class="state-input" type="radio" name="grp" id="g-all" checked>
+<input class="state-input" type="radio" name="grp" id="g-1">
+<input class="state-input" type="radio" name="grp" id="g-2">
+<input class="state-input" type="radio" name="grp" id="g-3">
+<input class="state-input" type="radio" name="grp" id="g-4">
+<input class="state-input" type="radio" name="grp" id="g-5">
+<input class="state-input" type="radio" name="grp" id="g-6">
+
+<input class="state-input" type="checkbox" id="opt-wrap" checked>
+<input class="state-input" type="checkbox" id="opt-light">
+
+<div class="app" id="appRoot">
+  <header class="topbar">
+    <div class="search-row">
+      <div class="search-box">
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" placeholder="Слово или № (фибоначчи, трапец, csv...)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <button id="clearBtn" class="clear-btn" type="button" aria-label="Очистить">×</button>
+      </div>
+      <span class="cnt" id="cnt">43/43</span>
+    </div>
+    <div class="nojs-hint">
+      Режим просмотра без JS (Telegram/Файлы): кнопки масштаба, разделы 1–43 и «Быстрый переход» ниже работают. Для поиска словом открой в Safari или нажми лупу iOS.
+    </div>
+    <div class="controls">
+      <label class="pill" for="z-sm">85%</label>
+      <label class="pill" for="z-md">100%</label>
+      <label class="pill" for="z-lg">125%</label>
+      <label class="pill" for="z-xl">150%</label>
+      <label class="pill" for="opt-wrap">Перенос</label>
+      <label class="pill" for="opt-light">Тема</label>
+    </div>
+    <div class="controls">
+      <label class="pill" for="g-all">Все</label>
+      <label class="pill" for="g-1">1–6</label>
+      <label class="pill" for="g-2">7–15</label>
+      <label class="pill" for="g-3">16–27</label>
+      <label class="pill" for="g-4">28–33</label>
+      <label class="pill" for="g-5">34–38</label>
+      <label class="pill" for="g-6">39–43</label>
+    </div>
+  </header>
+
+  <section class="nav-box">
+    <details class="quick-index" open>
+      <summary>⚡ Быстрый переход по темам и номерам (работает везде)</summary>
+      <div class="qtags"><a class="qtag" href="#t1">Треугольник №1</a><a class="qtag" href="#t2">Делители №2</a><a class="qtag" href="#t3">НОД №3</a><a class="qtag" href="#t4">Нечётн. цифры №4</a><a class="qtag" href="#t5">Фибоначчи №5</a><a class="qtag" href="#t6">6.1–6.5 (R,a,b)</a><a class="qtag" href="#t7">Max/Min №7</a><a class="qtag" href="#t8">Повторы №8</a><a class="qtag" href="#t9">Сумма ост. №9</a><a class="qtag" href="#t10">Сдвиг №10</a><a class="qtag" href="#t11">Подряд №11</a><a class="qtag" href="#t12">Матрица №12–14</a><a class="qtag" href="#t15">Интервалы №15</a><a class="qtag" href="#t16">Цифры/set №16</a><a class="qtag" href="#t17">2 списка №17</a><a class="qtag" href="#t19">Глубина №19</a><a class="qtag" href="#t20">sin(x) ряд №20</a><a class="qtag" href="#t21">Сумма/Кол-во №21–22</a><a class="qtag" href="#t23">Панцифр. №23</a><a class="qtag" href="#t24">Скользящ. №24</a><a class="qtag" href="#t25">Интеграл №25–27</a><a class="qtag" href="#t28">*args/**kwargs №28</a><a class="qtag" href="#t29">my_zip №29</a><a class="qtag" href="#t30">Пароль №30</a><a class="qtag" href="#t31">sample/shuffle №31–32</a><a class="qtag" href="#t33">secrets №33</a><a class="qtag" href="#t34">CSV №34–35</a><a class="qtag" href="#t36">Чат/Counter №36</a><a class="qtag" href="#t37">День рожд. №37</a><a class="qtag" href="#t38">2 ф-ии паролей №38</a><a class="qtag" href="#t39">second_max №39</a><a class="qtag" href="#t40">get_path №40</a><a class="qtag" href="#t41">Календарь №41</a><a class="qtag" href="#t42">join_orders №42</a><a class="qtag" href="#t43">Moodle/ChainMap №43</a></div>
+      <div class="ntags"><a class="ntag" href="#t1">1</a><a class="ntag" href="#t2">2</a><a class="ntag" href="#t3">3</a><a class="ntag" href="#t4">4</a><a class="ntag" href="#t5">5</a><a class="ntag" href="#t6">6</a><a class="ntag" href="#t7">7</a><a class="ntag" href="#t8">8</a><a class="ntag" href="#t9">9</a><a class="ntag" href="#t10">10</a><a class="ntag" href="#t11">11</a><a class="ntag" href="#t12">12</a><a class="ntag" href="#t13">13</a><a class="ntag" href="#t14">14</a><a class="ntag" href="#t15">15</a><a class="ntag" href="#t16">16</a><a class="ntag" href="#t17">17</a><a class="ntag" href="#t18">18</a><a class="ntag" href="#t19">19</a><a class="ntag" href="#t20">20</a><a class="ntag" href="#t21">21</a><a class="ntag" href="#t22">22</a><a class="ntag" href="#t23">23</a><a class="ntag" href="#t24">24</a><a class="ntag" href="#t25">25</a><a class="ntag" href="#t26">26</a><a class="ntag" href="#t27">27</a><a class="ntag" href="#t28">28</a><a class="ntag" href="#t29">29</a><a class="ntag" href="#t30">30</a><a class="ntag" href="#t31">31</a><a class="ntag" href="#t32">32</a><a class="ntag" href="#t33">33</a><a class="ntag" href="#t34">34</a><a class="ntag" href="#t35">35</a><a class="ntag" href="#t36">36</a><a class="ntag" href="#t37">37</a><a class="ntag" href="#t38">38</a><a class="ntag" href="#t39">39</a><a class="ntag" href="#t40">40</a><a class="ntag" href="#t41">41</a><a class="ntag" href="#t42">42</a><a class="ntag" href="#t43">43</a></div>
+    </details>
+  </section>
+
+  <main id="grid">
+
+<article id="t1" class="card g1" data-num="1" data-search="задание 1 №1 1 07.09.2026 треугольник: 2 стороны и угол треугольник стороны угол теорема косинусов math cos acos radians degrees (задание 1) найти неизвестные элементы треугольника, если известны 2 стороны и угол между ними # задание 1 import math b, c = map(float, input(&quot;стороны b и c: &quot;).split()) alpha = float(input(&quot;угол между ними (в градусах): &quot;)) # теорема косинусов для стороны и угла a = math.sqrt(b ** 2 + c ** 2 - 2 * b * c * math.cos(math.radians(alpha))) beta = math.degrees(math.acos((a ** 2 + c ** 2 - b ** 2) / (2 * a * c))) gamma = 180 - alpha - beta print(f&quot;a = {a:.2f}, beta = {beta:.2f}°, gamma = {gamma:.2f}°&quot;)">
+  <div class="card-head">
+    <span class="num">№ 1</span>
+    <span class="dt">07.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Треугольник: 2 стороны и угол</h2>
+  </div>
+  <pre><code># Задание 1
+
+import math
+
+b, c = map(float, input(&quot;Стороны b и c: &quot;).split())
+alpha = float(input(&quot;Угол между ними (в градусах): &quot;))
+
+# теорема косинусов для стороны и угла
+a = math.sqrt(b ** 2 + c ** 2 - 2 * b * c * math.cos(math.radians(alpha)))
+beta = math.degrees(math.acos((a ** 2 + c ** 2 - b ** 2) / (2 * a * c)))
+gamma = 180 - alpha - beta
+
+print(f&quot;a = {a:.2f}, beta = {beta:.2f}°, gamma = {gamma:.2f}°&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Считываем две стороны b, c (через map(float, ...)) и угол alpha в градусах. По теореме косинусов находим третью сторону a (угол переводим в радианы через math.radians, потому что math.cos работает с радианами). Второй угол beta находим через math.acos и переводим обратно в градусы через math.degrees, а третий угол gamma считаем как 180 - alpha - beta.</p>
+  </details>
+</article>
+
+<article id="t2" class="card g1" data-num="2" data-search="задание 2 №2 2 07.09.2026 все делители числа m делители числа остаток деление (задание 2) найти все делители числа m # задание 2 m = int(input(&quot;введите m: &quot;)) for i in range(1, m + 1): if m % i == 0: print(i, end=&quot; &quot;)">
+  <div class="card-head">
+    <span class="num">№ 2</span>
+    <span class="dt">07.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Все делители числа m</h2>
+  </div>
+  <pre><code># Задание 2
+
+m = int(input(&quot;Введите m: &quot;))
+for i in range(1, m + 1):
+    if m % i == 0:
+        print(i, end=&quot; &quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Перебираем i от 1 до m; если m % i == 0, значит i — делитель m.</p>
+  </details>
+</article>
+
+<article id="t3" class="card g1" data-num="3" data-search="задание 3 №3 3 07.09.2026 взаимно простые &lt;= m (нод = 1) взаимно простые нод gcd делитель (задание 3) для числа m найдите все числа, не превышающие m, являющиеся с m взаимно простыми (их нод равен 1) # задание 3 import math m = int(input(&quot;введите m: &quot;)) for i in range(1, m + 1): if math.gcd(i, m) == 1: print(i, end=&quot; &quot;)">
+  <div class="card-head">
+    <span class="num">№ 3</span>
+    <span class="dt">07.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Взаимно простые &lt;= m (НОД = 1)</h2>
+  </div>
+  <pre><code># Задание 3
+
+import math
+
+m = int(input(&quot;Введите m: &quot;))
+for i in range(1, m + 1):
+    if math.gcd(i, m) == 1:
+        print(i, end=&quot; &quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Вводим число m и циклом for перебираем все числа i от 1 до m. Для каждого i проверяем math.gcd(i, m) == 1 (функция math.gcd находит наибольший общий делитель). Если НОД равен 1 — числа взаимно простые, сразу печатаем i через пробел (end=&#x27; &#x27;).</p>
+  </details>
+</article>
+
+<article id="t4" class="card g1" data-num="4" data-search="задание 4 №4 4 07.09.2026 сколько нечетных цифр в числе x нечетные цифры количество число (задание 4) подсчитать, сколько цифр данного числа x являются нечетными # задание 4 x = abs(int(input(&quot;x = &quot;))) count = 0 while x &gt; 0: if (x % 10) % 2 != 0: count += 1 x //= 10 print(count)">
+  <div class="card-head">
+    <span class="num">№ 4</span>
+    <span class="dt">07.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Сколько нечётных цифр в числе x</h2>
+  </div>
+  <pre><code># Задание 4
+
+x = abs(int(input(&quot;x = &quot;)))
+count = 0
+while x &gt; 0:
+    if (x % 10) % 2 != 0:
+        count += 1
+    x //= 10
+print(count)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Берём модуль числа x через abs(), чтобы убрать возможный минус, и заводим счётчик count = 0. В цикле while x &gt; 0 берём последнюю цифру через x % 10: если она нечётная ((x % 10) % 2 != 0), увеличиваем count на 1, затем отбрасываем последнюю цифру делением нацело x //= 10.</p>
+  </details>
+</article>
+
+<article id="t5" class="card g1" data-num="5" data-search="задание 5 №5 5 07.09.2026 числа фибоначчи (4 пункта) фибоначчи ряд сумма проверить fn (задание 5) числа фибоначчи — числовой ряд, при котором каждое последующее число равно сумме двух предыдущих (f0 = 0, f1 = 1, fi = fi-1 + fi-2) 1) найти n-ое число фибоначчи 2) найти n, при котором fn &gt; m 3) найти сумму первых n чисел последовательности фибоначчи 4) проверить, является ли число числом фибоначчи # задание 5 # 1) n-е число фибоначчи n = int(input(&quot;n = &quot;)) a, b = 0, 1 for _ in range(n): a, b = b, a + b print(f&quot;f{n} = {a}&quot;) # 2) первое fn &gt; m m = int(input(&quot;m = &quot;)) a, b = 0, 1 n = 0 while a &lt;= m: a, b = b, a + b n += 1 print(f&quot;n = {n} (f{n} = {a})&quot;) # 3) сумма от f0 до fn n = int(input(&quot;n для суммы = &quot;)) a, b = 0, 1 s = 0 for _ in range(n + 1): s += a a, b = b, a + b print(f&quot;сумма = {s}&quot;) # 4) проверка, есть ли число в ряду x = int(input(&quot;число для проверки = &quot;)) a, b = 0, 1 while a &lt; x: a, b = b, a + b print(&quot;да&quot; if a == x else &quot;нет&quot;)">
+  <div class="card-head">
+    <span class="num">№ 5</span>
+    <span class="dt">07.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Числа Фибоначчи (4 пункта)</h2>
+  </div>
+  <pre><code># Задание 5
+
+# 1) n-е число Фибоначчи
+n = int(input(&quot;n = &quot;))
+a, b = 0, 1
+for _ in range(n):
+    a, b = b, a + b
+print(f&quot;F{n} = {a}&quot;)
+
+# 2) первое Fn &gt; M
+m = int(input(&quot;M = &quot;))
+a, b = 0, 1
+n = 0
+while a &lt;= m:
+    a, b = b, a + b
+    n += 1
+print(f&quot;n = {n} (F{n} = {a})&quot;)
+
+# 3) сумма от F0 до Fn
+n = int(input(&quot;n для суммы = &quot;))
+a, b = 0, 1
+s = 0
+for _ in range(n + 1):
+    s += a
+    a, b = b, a + b
+print(f&quot;Сумма = {s}&quot;)
+
+# 4) проверка, есть ли число в ряду
+x = int(input(&quot;Число для проверки = &quot;))
+a, b = 0, 1
+while a &lt; x:
+    a, b = b, a + b
+print(&quot;Да&quot; if a == x else &quot;Нет&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Храним два соседних числа Фибоначчи в переменных a и b (начинаем с 0 и 1) и на каждом шаге сдвигаем их: a, b = b, a + b.<br>1) Делаем n шагов циклом for — в a оказывается F_n.<br>2) Крутим while a &lt;= m и считаем индекс n — как только a стало больше m, выходим.<br>3) Делаем n + 1 шаг циклом for (от F0 до Fn) и каждый раз прибавляем a к сумме s.<br>4) Крутим while a &lt; x — если после цикла a == x, число есть в ряду, иначе нет.</p>
+  </details>
+</article>
+
+<article id="t6" class="card g1" data-num="6" data-search="задание 6 №6 6 07.09.2026 5 задач: сумма цифр, совершенные, x²+y², r/a/b, убывающие трехзначные сумма цифр совершенное делители диапазон сумма квадратов радиус описанной окружности треугольник синусов строго убывающая (задание 6) 1. по введенному целому числу m распечатать все трехзначные десятичные числа, сумма цифр которых равна m. подсчитать количество таких чисел или сообщить о том, что их нет. 2. определить, является ли заданное число совершенным, т.е. равным сумме всех своих (положительных) делителей, кроме самого этого числа (например, число 6 совершенно: 6=1+2+3). найти все совершенные числа в диапазоне [a, b]. 3. можно ли заданное натуральное число м представить в виде суммы квадратов двух натуральных чисел? 4. для треугольника известны радиус описанной окружности (r) и две его стороны (a, b). найдите третью сторону треугольника (с) и его углы (a, b, c). 5. найти все натуральные числа, не превосходящие заданного m, десятичная запись которых есть строго убывающая последовательность цифр. # задание 6.1 m = int(input(&quot;введите m: &quot;)) count = 0 for x in range(100, 1000): s = x // 100 + (x // 10) % 10 + x % 10 if s == m: print(x, end=&quot; &quot;) count += 1 if count == 0: print(&quot;таких чисел нет&quot;) else: print(f&quot;\nколичество: {count}&quot;) # задание 6.2 def is_perfect(n): if n &lt;= 1: return false # собственные делители не больше половины числа s = 0 for d in range(1, n // 2 + 1): if n % d == 0: s += d return s == n n = int(input(&quot;число: &quot;)) print(&quot;совершенное&quot; if is_perfect(n) else &quot;не совершенное&quot;) a, b = map(int, input(&quot;диапазон a b: &quot;).split()) res = [x for x in range(a, b + 1) if is_perfect(x)] print(&quot;совершенные в диапазоне:&quot;, res) # задание 6.3 import math m = int(input(&quot;m = &quot;)) for x in range(1, int(math.sqrt(m)) + 1): # проверяем, является ли остаток полным квадратом y = int(math.sqrt(m - x * x)) if y &gt; 0 and x * x + y * y == m: print(f&quot;да: {x}^2 + {y}^2 = {m}&quot;) break else: print(&quot;нет&quot;) # задание 6.4 import math r = float(input(&quot;r = &quot;)) a, b = map(float, input(&quot;a b = &quot;).split()) if r &lt;= 0 or a &lt;= 0 or b &lt;= 0: print(&quot;некорректные данные&quot;) elif a &gt; 2 * r or b &gt; 2 * r: print(&quot;решений нет&quot;) else: # по теореме синусов sin(a) = a / (2r), sin(b) = b / (2r) a1 = math.degrees(math.asin(min(1.0, a / (2 * r)))) b1 = math.degrees(math.asin(min(1.0, b / (2 * r)))) # одному синусу соответствуют острый и тупой углы (кроме 90 градусов) a_vars = [a1] if abs(a1 - 90) &lt; 1e-9 else [a1, 180 - a1] b_vars = [b1] if abs(b1 - 90) &lt; 1e-9 else [b1, 180 - b1] solutions = [] for ang_a in a_vars: for ang_b in b_vars: ang_c = 180 - ang_a - ang_b if ang_c &gt; 1e-9: c = 2 * r * math.sin(math.radians(ang_c)) solutions.append((c, ang_a, ang_b, ang_c)) if not solutions: print(&quot;решений нет&quot;) else: for i, (c, ang_a, ang_b, ang_c) in enumerate(solutions, 1): print( f&quot;вариант {i}: c = {c:.2f}, &quot; f&quot;a = {ang_a:.2f}°, b = {ang_b:.2f}°, c = {ang_c:.2f}°&quot; ) # задание 6.5 m = int(input(&quot;введите m: &quot;)) for x in range(1, m + 1): s = str(x) ok = true for i in range(len(s) - 1): if s[i] &lt;= s[i + 1]: ok = false break if ok: print(x, end=&quot; &quot;)">
+  <div class="card-head">
+    <span class="num">№ 6</span>
+    <span class="dt">07.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">5 задач: сумма цифр, совершенные, x²+y², R/a/b, убывающие</h2>
+  </div>
+  <pre><code># Задание 6.1
+
+m = int(input(&quot;Введите M: &quot;))
+count = 0
+for x in range(100, 1000):
+    s = x // 100 + (x // 10) % 10 + x % 10
+    if s == m:
+        print(x, end=&quot; &quot;)
+        count += 1
+if count == 0:
+    print(&quot;Таких чисел нет&quot;)
+else:
+    print(f&quot;\nКоличество: {count}&quot;)
+
+# Задание 6.2
+
+
+def is_perfect(n):
+    if n &lt;= 1:
+        return False
+    # собственные делители не больше половины числа
+    s = 0
+    for d in range(1, n // 2 + 1):
+        if n % d == 0:
+            s += d
+    return s == n
+
+
+n = int(input(&quot;Число: &quot;))
+print(&quot;Совершенное&quot; if is_perfect(n) else &quot;Не совершенное&quot;)
+
+a, b = map(int, input(&quot;Диапазон a b: &quot;).split())
+res = [x for x in range(a, b + 1) if is_perfect(x)]
+print(&quot;Совершенные в диапазоне:&quot;, res)
+
+# Задание 6.3
+
+import math
+
+m = int(input(&quot;M = &quot;))
+for x in range(1, int(math.sqrt(m)) + 1):
+    # проверяем, является ли остаток полным квадратом
+    y = int(math.sqrt(m - x * x))
+    if y &gt; 0 and x * x + y * y == m:
+        print(f&quot;Да: {x}^2 + {y}^2 = {m}&quot;)
+        break
+else:
+    print(&quot;Нет&quot;)
+
+# Задание 6.4
+
+import math
+
+r = float(input(&quot;R = &quot;))
+a, b = map(float, input(&quot;a b = &quot;).split())
+
+if r &lt;= 0 or a &lt;= 0 or b &lt;= 0:
+    print(&quot;Некорректные данные&quot;)
+elif a &gt; 2 * r or b &gt; 2 * r:
+    print(&quot;Решений нет&quot;)
+else:
+    # по теореме синусов sin(A) = a / (2R), sin(B) = b / (2R)
+    a1 = math.degrees(math.asin(min(1.0, a / (2 * r))))
+    b1 = math.degrees(math.asin(min(1.0, b / (2 * r))))
+
+    # одному синусу соответствуют острый и тупой углы (кроме 90 градусов)
+    a_vars = [a1] if abs(a1 - 90) &lt; 1e-9 else [a1, 180 - a1]
+    b_vars = [b1] if abs(b1 - 90) &lt; 1e-9 else [b1, 180 - b1]
+
+    solutions = []
+    for ang_a in a_vars:
+        for ang_b in b_vars:
+            ang_c = 180 - ang_a - ang_b
+            if ang_c &gt; 1e-9:
+                c = 2 * r * math.sin(math.radians(ang_c))
+                solutions.append((c, ang_a, ang_b, ang_c))
+
+    if not solutions:
+        print(&quot;Решений нет&quot;)
+    else:
+        for i, (c, ang_a, ang_b, ang_c) in enumerate(solutions, 1):
+            print(
+                f&quot;Вариант {i}: c = {c:.2f}, &quot;
+                f&quot;A = {ang_a:.2f}°, B = {ang_b:.2f}°, C = {ang_c:.2f}°&quot;
+            )
+
+# Задание 6.5
+
+m = int(input(&quot;Введите m: &quot;))
+for x in range(1, m + 1):
+    s = str(x)
+    ok = True
+    for i in range(len(s) - 1):
+        if s[i] &lt;= s[i + 1]:
+            ok = False
+            break
+    if ok:
+        print(x, end=&quot; &quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>6.1: перебираем трёхзначные x от 100 до 999, считаем сумму цифр s через // и %, при совпадении с m печатаем x и увеличиваем count; если count == 0, пишем что чисел нет.<br>6.2: функция is_perfect(n) складывает в s все делители d от 1 до n // 2 (кроме самого n) и проверяет s == n. Сначала проверяем одно число n, потом собираем подходящие из [a, b] в список res.<br>6.3: перебираем x от 1 до корня из m, считаем y = int(math.sqrt(m - x * x)). Если y &gt; 0 и x*x + y*y == m, печатаем пару и выходим (break); иначе срабатывает ветка else цикла («Нет»).<br>6.4: проверяем, что R, a, b &gt; 0 и стороны не больше 2R (диаметра). По теореме синусов sin(A) = a/(2R), sin(B) = b/(2R) находим острый и тупой варианты углов (кроме 90°, чтобы не было повторов), перебираем пары и берём те, где A + B &lt; 180° (остаток C &gt; 0), считаем c = 2*r*sin(C) и выводим все найденные варианты или «Решений нет».<br>6.5: для каждого x от 1 до m переводим число в строку s = str(x) и циклом проверяем соседние цифры: если нашлась s[i] &lt;= s[i + 1], ставим ok = False; если ok осталось True, печатаем x.</p>
+  </details>
+</article>
+
+<article id="t7" class="card g2" data-num="7" data-search="задание 7 №7 7 21.09.2026 поменять 1-й max и последний min список поменять местами максимальный минимальный первый последний индекс (задание 7) дан список целых чисел (могут повторяться). поменяйте местами (первый) максимальный и (последний) минимальный элементы списка. # задание 7 nums = list(map(int, input(&quot;числа: &quot;).split())) # index находит первый максимум, а последний минимум ищем циклом max_i = nums.index(max(nums)) min_val = min(nums) min_i = 0 for i in range(len(nums)): if nums[i] == min_val: min_i = i nums[max_i], nums[min_i] = nums[min_i], nums[max_i] print(nums)">
+  <div class="card-head">
+    <span class="num">№ 7</span>
+    <span class="dt">21.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Поменять 1-й max и последний min</h2>
+  </div>
+  <pre><code># Задание 7
+
+nums = list(map(int, input(&quot;Числа: &quot;).split()))
+
+# index находит первый максимум, а последний минимум ищем циклом
+max_i = nums.index(max(nums))
+min_val = min(nums)
+min_i = 0
+for i in range(len(nums)):
+    if nums[i] == min_val:
+        min_i = i
+
+nums[max_i], nums[min_i] = nums[min_i], nums[max_i]
+print(nums)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Считываем список целых чисел nums. Индекс первого максимума находим через nums.index(max(nums)) — метод index() всегда даёт первое вхождение. Для последнего минимума идём циклом по индексам и каждый раз, когда nums[i] == min_val, обновляем min_i. В конце меняем два элемента местами через nums[max_i], nums[min_i] = nums[min_i], nums[max_i].</p>
+  </details>
+</article>
+
+<article id="t8" class="card g2" data-num="8" data-search="задание 8 №8 8 21.09.2026 удалить повторы из списка удалить повторяющиеся элементы дубликаты список (задание 8) дан список. удалите из него повторяющиеся элементы. # задание 8 items = input(&quot;элементы: &quot;).split() res = [] for x in items: if x not in res: res.append(x) print(res)">
+  <div class="card-head">
+    <span class="num">№ 8</span>
+    <span class="dt">21.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Удалить повторы из списка</h2>
+  </div>
+  <pre><code># Задание 8
+
+items = input(&quot;Элементы: &quot;).split()
+res = []
+for x in items:
+    if x not in res:
+        res.append(x)
+print(res)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Считываем элементы в список items и создаём пустой список res. Идём циклом по items и добавляем элемент x в res только если x not in res. Так убираются дубликаты и сохраняется исходный порядок элементов.</p>
+  </details>
+</article>
+
+<article id="t9" class="card g2" data-num="9" data-search="задание 9 №9 9 21.09.2026 элемент = сумме всех остальных список сумма всех остальных элементов (задание 9) дан список целых чисел. проверьте, является ли какой-либо из элементов списка суммой всех остальных. # задание 9 nums = list(map(int, input(&quot;числа: &quot;).split())) s = sum(nums) # сумма всех остальных элементов равна s - x for x in nums: if x == s - x: print(&quot;да&quot;) break else: print(&quot;нет&quot;)">
+  <div class="card-head">
+    <span class="num">№ 9</span>
+    <span class="dt">21.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Элемент = сумме всех остальных</h2>
+  </div>
+  <pre><code># Задание 9
+
+nums = list(map(int, input(&quot;Числа: &quot;).split()))
+s = sum(nums)
+# сумма всех остальных элементов равна s - x
+for x in nums:
+    if x == s - x:
+        print(&quot;Да&quot;)
+        break
+else:
+    print(&quot;Нет&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Считаем общую сумму списка s = sum(nums). Сумма всех остальных элементов кроме x равна s - x. Идём циклом for x in nums: если нашлось x == s - x, печатаем «Да» и выходим через break; если цикл дошёл до конца без break, срабатывает else и печатается «Нет».</p>
+  </details>
+</article>
+
+<article id="t10" class="card g2" data-num="10" data-search="задание 10 №10 10 21.09.2026 циклический сдвиг вправо на 1 циклически сдвинуть сдвиг вправо срез список (задание 10) дан список. циклически сдвиньте все его элементы на одну позицию вправо. например, [1,2,8] -&gt; [8,1,2] # задание 10 items = input(&quot;элементы: &quot;).split() res = items[-1:] + items[:-1] print(res)">
+  <div class="card-head">
+    <span class="num">№ 10</span>
+    <span class="dt">21.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Циклический сдвиг вправо на 1</h2>
+  </div>
+  <pre><code># Задание 10
+
+items = input(&quot;Элементы: &quot;).split()
+res = items[-1:] + items[:-1]
+print(res)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Делаем сдвиг вправо на один элемент через срезы: items[-1:] берёт список из одного последнего элемента, а items[:-1] — все элементы кроме последнего. Складываем их в новый список res и выводим.</p>
+  </details>
+</article>
+
+<article id="t11" class="card g2" data-num="11" data-search="задание 11 №11 11 21.09.2026 два одинаковых элемента подряд список два одинаковых элемента подряд соседние (задание 11) дан список с числами. проверьте, есть ли в списке два одинаковых элемента подряд. # задание 11 nums = list(map(float, input(&quot;числа: &quot;).split())) for i in range(len(nums) - 1): if nums[i] == nums[i + 1]: print(&quot;да&quot;) break else: print(&quot;нет&quot;)">
+  <div class="card-head">
+    <span class="num">№ 11</span>
+    <span class="dt">21.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Два одинаковых элемента подряд</h2>
+  </div>
+  <pre><code># Задание 11
+
+nums = list(map(float, input(&quot;Числа: &quot;).split()))
+for i in range(len(nums) - 1):
+    if nums[i] == nums[i + 1]:
+        print(&quot;Да&quot;)
+        break
+else:
+    print(&quot;Нет&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Идём циклом по индексам i от 0 до len(nums) - 2 (чтобы не выйти за границы списка) и сравниваем соседние элементы nums[i] == nums[i + 1]. Если нашли одинаковые подряд — печатаем «Да» и выходим через break, иначе в ветке else цикла печатаем «Нет».</p>
+  </details>
+</article>
+
+<article id="t12" class="card g2" data-num="12" data-search="задание 12 №12 12 21.09.2026 ввод матрицы n×m и вывод с выравниванием двумерный массив матрица таблица выравнивание столбцов ширина (задание 12) создайте двумерный массив состоящий из n строк и m столбцов. заполните массив числами, введенными с клавиатуры. (примечание: при вводе элемента матрицы пользователь должен видеть номер строки и столбца элемента). выведите на экран массив в виде таблицы. при выравнивании столбцов учитывайте максимальное количество символов, требующихся для записи элементов этой матрицы. пример: n = 2 m = 3 ввод элементов матрицы: a[0][0] = 5 a[0][1] = 7 a[0][2] = 2 a[1][0] = 3 a[1][1] = 47 a[1][2] = 6 сформированная матрица: 5 7 2 2 47 6 # задание 12 n = int(input(&quot;n = &quot;)) m = int(input(&quot;m = &quot;)) mat = [] w = 0 for i in range(n): row = [] for j in range(m): val = int(input(f&quot;a[{i}][{j}] = &quot;)) row.append(val) if len(str(val)) &gt; w: w = len(str(val)) mat.append(row) # выравниваем столбцы по самому длинному числу for row in mat: for x in row: print(f&quot;{x:&gt;{w}}&quot;, end=&quot; &quot;) print()">
+  <div class="card-head">
+    <span class="num">№ 12</span>
+    <span class="dt">21.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Ввод матрицы n×m и вывод с выравниванием</h2>
+  </div>
+  <pre><code># Задание 12
+
+n = int(input(&quot;n = &quot;))
+m = int(input(&quot;m = &quot;))
+
+mat = []
+w = 0
+for i in range(n):
+    row = []
+    for j in range(m):
+        val = int(input(f&quot;a[{i}][{j}] = &quot;))
+        row.append(val)
+        if len(str(val)) &gt; w:
+            w = len(str(val))
+    mat.append(row)
+
+# выравниваем столбцы по самому длинному числу
+for row in mat:
+    for x in row:
+        print(f&quot;{x:&gt;{w}}&quot;, end=&quot; &quot;)
+    print()</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>В двойном цикле по строкам i и столбцам j вводим элементы матрицы mat с подсказкой a[i][j] = и сразу запоминаем максимальную длину числа в переменной w. Потом в двойном цикле печатаем матрицу, выравнивая каждый элемент по правому краю на ширину w через f&#x27;{x:&gt;{w}}&#x27;.</p>
+  </details>
+</article>
+
+<article id="t13" class="card g2" data-num="13" data-search="задание 13 №13 13 21.09.2026 матрица случайных: max из min строк двумерный массив матрица случайных двузначных максимальный минимальных строка (задание 13) создайте двумерный массив (матрицу) случайных двузначных целых чисел, состоящую из n строк и m столбцов. найдите максимальный среди минимальных элементов каждой строки матрицы. # задание 13 import random n = int(input(&quot;n = &quot;)) m = int(input(&quot;m = &quot;)) mat = [[random.randint(10, 99) for _ in range(m)] for _ in range(n)] for row in mat: print(*row) # минимум в каждой строке, потом максимум из них row_mins = [min(row) for row in mat] print(&quot;максимум среди минимумов:&quot;, max(row_mins))">
+  <div class="card-head">
+    <span class="num">№ 13</span>
+    <span class="dt">21.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Матрица случайных: max из min строк</h2>
+  </div>
+  <pre><code># Задание 13
+
+import random
+
+n = int(input(&quot;n = &quot;))
+m = int(input(&quot;m = &quot;))
+
+mat = [[random.randint(10, 99) for _ in range(m)] for _ in range(n)]
+for row in mat:
+    print(*row)
+
+# минимум в каждой строке, потом максимум из них
+row_mins = [min(row) for row in mat]
+print(&quot;Максимум среди минимумов:&quot;, max(row_mins))</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Создаём матрицу mat размером n на m из случайных двузначных чисел через random.randint(10, 99) и печатаем её построчно. Затем собираем список row_mins из минимумов каждой строки min(row) и находим наибольший из них через max(row_mins).</p>
+  </details>
+</article>
+
+<article id="t14" class="card g2" data-num="14" data-search="задание 14 №14 14 21.09.2026 матрица: удалить строку и столбец двумерный массив матрица удалить строку столбец индекс pop (задание 14) создайте двумерный массив (матрицу) случайных двузначных целых чисел, состоящую из n строк и m столбцов. удалите одну строку (индекс строки вводит пользователь). удалите один столбец (индекс столбца вводит пользователь). # задание 14 import random n = int(input(&quot;n = &quot;)) m = int(input(&quot;m = &quot;)) mat = [[random.randint(10, 99) for _ in range(m)] for _ in range(n)] for row in mat: print(*row) r = int(input(&quot;индекс строки: &quot;)) c = int(input(&quot;индекс столбца: &quot;)) # сначала убираем строку, потом нужный столбец в каждой оставшейся mat.pop(r) for row in mat: row.pop(c) for row in mat: print(*row)">
+  <div class="card-head">
+    <span class="num">№ 14</span>
+    <span class="dt">21.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Матрица: удалить строку и столбец</h2>
+  </div>
+  <pre><code># Задание 14
+
+import random
+
+n = int(input(&quot;n = &quot;))
+m = int(input(&quot;m = &quot;))
+
+mat = [[random.randint(10, 99) for _ in range(m)] for _ in range(n)]
+for row in mat:
+    print(*row)
+
+r = int(input(&quot;Индекс строки: &quot;))
+c = int(input(&quot;Индекс столбца: &quot;))
+
+# сначала убираем строку, потом нужный столбец в каждой оставшейся
+mat.pop(r)
+for row in mat:
+    row.pop(c)
+
+for row in mat:
+    print(*row)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Генерируем случайную матрицу mat размером n на m и выводим её. Считываем индекс строки r и индекс столбца c. Удаляем строку методом mat.pop(r), а потом в каждой оставшейся строке удаляем элемент на позиции c через row.pop(c) и печатаем новую матрицу.</p>
+  </details>
+</article>
+
+<article id="t15" class="card g2" data-num="15" data-search="задание 15 №15 15 21.09.2026 объединить пересекающиеся интервалы кортежи интервалы пересекающиеся объединить упростить (задание 15) дан список кортежей, каждый из которых содержит некоторый интервал (a, b). интервалы могут пересекаться. пересекающиеся интервалы требуется объединить, &quot;упростив&quot; список интервалов. в итоге требуется получить список интервалов без пересечений. примеры: [(3,8), (7,10), (0,1)] (результат: [(0,1), (3,10)]) [(5,10), (8,12), (5,7), (15,18), (4,5)] (результат: [(4,5), (5,12), (15,18)]) # задание 15 def merge(intervals): if not intervals: return [] # сортируем по началу, чтобы пересекающиеся шли подряд intervals = sorted(intervals) res = [intervals[0]] for a, b in intervals[1:]: # если пересекаются, расширяем конец последнего интервала if a &lt; res[-1][1]: res[-1] = (res[-1][0], max(res[-1][1], b)) else: res.append((a, b)) return res print(merge([(3, 8), (7, 10), (0, 1)])) print(merge([(5, 10), (8, 12), (5, 7), (15, 18), (4, 5)]))">
+  <div class="card-head">
+    <span class="num">№ 15</span>
+    <span class="dt">21.09</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Объединить пересекающиеся интервалы</h2>
+  </div>
+  <pre><code># Задание 15
+
+
+def merge(intervals):
+    if not intervals:
+        return []
+    # сортируем по началу, чтобы пересекающиеся шли подряд
+    intervals = sorted(intervals)
+    res = [intervals[0]]
+    for a, b in intervals[1:]:
+        # если пересекаются, расширяем конец последнего интервала
+        if a &lt; res[-1][1]:
+            res[-1] = (res[-1][0], max(res[-1][1], b))
+        else:
+            res.append((a, b))
+    return res
+
+
+print(merge([(3, 8), (7, 10), (0, 1)]))
+print(merge([(5, 10), (8, 12), (5, 7), (15, 18), (4, 5)]))</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция merge(intervals) сначала сортирует интервалы по началу (sorted), чтобы пересекающиеся шли рядом. Берём первый интервал в res, а дальше для каждого (a, b) сравниваем начало a с концом последнего интервала res[-1][1]: если a &lt; res[-1][1], они пересекаются — расширяем конец до max(res[-1][1], b); иначе добавляем (a, b) как новый.</p>
+  </details>
+</article>
+
+<article id="t16" class="card g3" data-num="16" data-search="задание 16 №16 16 05.10.2026 все цифры 2-го числа есть в 1-м два целых числа цифры второго есть в первом множество issubset &#x27;&#x27;&#x27; даны два целых числа. проверьте, что все цифры второго числа есть в первом. &#x27;&#x27;&#x27; first_number = input(&#x27;введите первое число: &#x27;) second_number = input(&#x27;введите второе число: &#x27;) list_of_digits_of_first_number = list(map(int, first_number)) # проверяем каждую цифру второго числа for digit_char in second_number: digit = int(digit_char) if digit not in list_of_digits_of_first_number: all_digits_exist = false print(&quot;нет, не все цифры есть в первом&quot;) break else: print(&quot;да, все цифры второго числа есть в первом&quot;) # задание 16 a = int(input(&quot;первое число: &quot;)) b = int(input(&quot;второе число: &quot;)) if set(str(abs(b))).issubset(set(str(abs(a)))): print(&quot;да&quot;) else: print(&quot;нет&quot;)">
+  <div class="card-head">
+    <span class="num">№ 16</span>
+    <span class="dt">05.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Все цифры 2-го числа есть в 1-м</h2>
+  </div>
+  <pre><code># Задание 16
+
+a = int(input(&quot;Первое число: &quot;))
+b = int(input(&quot;Второе число: &quot;))
+
+if set(str(abs(b))).issubset(set(str(abs(a)))):
+    print(&quot;Да&quot;)
+else:
+    print(&quot;Нет&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Берём модули обоих чисел (abs), переводим в строки (str) и делаем из них множества цифр (set). Метод issubset() проверяет, входят ли все цифры второго числа в набор цифр первого числа.</p>
+  </details>
+</article>
+
+<article id="t17" class="card g3" data-num="17" data-search="задание 17 №17 17 05.10.2026 уникальные для одного из 2 списков два списка уникальные элементы не принадлежащие второму &#x27;&#x27;&#x27; даны два списка. получите список с элементами, уникальными для одного из списков (не принадлежащих второму списку) &#x27;&#x27;&#x27; list_1 = [1, 2, 3, 4, 5] list_2 = [4, 5, 6, 7, 8] result = [x for x in list_1 if x not in list_2] + [x for x in list_2 if x not in list_1] print(result) # задание 17 a = input(&quot;первый список: &quot;).split() b = input(&quot;второй список: &quot;).split() result = [] for x in a + b: if (x in a) != (x in b) and x not in result: result.append(x) print(result)">
+  <div class="card-head">
+    <span class="num">№ 17</span>
+    <span class="dt">05.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Уникальные для одного из 2 списков</h2>
+  </div>
+  <pre><code># Задание 17
+
+a = input(&quot;Первый список: &quot;).split()
+b = input(&quot;Второй список: &quot;).split()
+
+result = []
+for x in a + b:
+    if (x in a) != (x in b) and x not in result:
+        result.append(x)
+
+print(result)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Считываем два списка a и b, создаём пустой список result. Проходим по всем элементам объединённого списка a + b: условие (x in a) != (x in b) истинно только когда элемент есть ровно в одном из списков (не в обоих сразу). Проверяем x not in result, чтобы не было повторов.</p>
+  </details>
+</article>
+
+<article id="t18" class="card g3" data-num="18" data-search="задание 18 №18 18 05.10.2026 удалить повторы из списка (05.10) список удалить повторяющиеся дубликаты [условие из параллельной группы 06.10, т.к. в ветке 05.10 выдано в стартовом посте смирновой с. л.] (задание 18) удалить повторяющиеся элементы списка # задание 18 items = input(&quot;список: &quot;).split() result = [] for x in items: if x not in result: result.append(x) print(result)">
+  <div class="card-head">
+    <span class="num">№ 18</span>
+    <span class="dt">05.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Удалить повторы из списка (05.10)</h2>
+  </div>
+  <pre><code># Задание 18
+
+items = input(&quot;Список: &quot;).split()
+
+result = []
+for x in items:
+    if x not in result:
+        result.append(x)
+
+print(result)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Считываем список items и заводим пустой список result. Проходим циклом по items и добавляем x в result только если его там ещё нет (x not in result) — дубликаты убираются, порядок остаётся прежним.</p>
+  </details>
+</article>
+
+<article id="t19" class="card g3" data-num="19" data-search="задание 19 №19 19 05.10.2026 максимальная глубина вложенного списка глубина вложенного списка рекурсия isinstance list &#x27;&#x27;&#x27; напишите функцию, которая возвращает максимальную «глубину» списка. примеры: [1,2,5] (результат: 1) [[1,2,3,[4,5,[7,[8]],9]],3,[4,5,[6,7]]] (результат: 5) &#x27;&#x27;&#x27; def get_max_depth(lst): if not isinstance(lst, list): return 0 if not lst: return 1 return 1 + max(get_max_depth(item) for item in lst) print(get_max_depth([1, 2, 5])) print(get_max_depth([[1, 2, 3, [4, 5, [7, [8]], 9]], 3, [4, 5, [6, 7]]])) # задание 19 def max_depth(data): if not isinstance(data, list): return 0 depth = 0 for item in data: d = max_depth(item) if d &gt; depth: depth = d return depth + 1 print(max_depth([1, 2, 5])) print(max_depth([[1, 2, 3, [4, 5, [7, [8]], 9]], 3, [4, 5, [6, 7]]])) print(max_depth([]))">
+  <div class="card-head">
+    <span class="num">№ 19</span>
+    <span class="dt">05.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Максимальная глубина вложенного списка</h2>
+  </div>
+  <pre><code># Задание 19
+
+
+def max_depth(data):
+    if not isinstance(data, list):
+        return 0
+    depth = 0
+    for item in data:
+        d = max_depth(item)
+        if d &gt; depth:
+            depth = d
+    return depth + 1
+
+
+print(max_depth([1, 2, 5]))
+print(max_depth([[1, 2, 3, [4, 5, [7, [8]], 9]], 3, [4, 5, [6, 7]]]))
+print(max_depth([]))</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция max_depth(data) вызывает сама себя (рекурсия). Если data — не список (проверяем через isinstance(data, list)), возвращаем 0. Если список — циклом находим максимальную глубину depth среди его элементов и возвращаем depth + 1 (плюс 1 за текущий уровень; у пустого списка [] получится 0 + 1 = 1).</p>
+  </details>
+</article>
+
+<article id="t20" class="card g3" data-num="20" data-search="задание 20 №20 20 05.10.2026 sin(x) рядом маклорена (1e-3, 1e-6, 1e-9) синус sin ряд маклорена точность погрешность итерации углы градусы радианы &#x27;&#x27;&#x27; составить программу, вычисляющую f(x) в виде бесконечного ряда с заданной точностью ε=10-3 (10-6, 10-9). значение x вводится с клавиатуры. проверить вычисления с помощью системной функции. подсчитать количество итераций, потребовавшихся для получения результата с заданной точностью. функция f(x): sin(x) &#x27;&#x27;&#x27; import math as mt def calculate_sin(x, epsilon): # начальные значения current_term = x sum_sin = current_term n = 1 iterations = 1 while abs(current_term) &gt; epsilon: # рекуррентная формула для получения следующего члена ряда current_term *= -x**2 / ((2 * n) * (2 * n + 1)) sum_sin += current_term n += 1 iterations += 1 return sum_sin, iterations x = float(input(&#x27;введите x (в градусах): &#x27;)) epsilons = [1e-3, 1e-6, 1e-9] system_value = mt.sin(mt.radians(x)) print(f&quot;\nсравнение вычислений для x = {x}:&quot;) print(f&quot;значение системной функции math.sin({x}) = {system_value:.12f}\n&quot;) print(f&quot;{&#x27;точность (ε)&#x27;:&lt;15}{&#x27;вычисленный sin(x)&#x27;:&lt;22}{&#x27;разница с системным&#x27;:&lt;22}{&#x27;кол-во итераций&#x27;:&lt;15}&quot;) print(&quot;-&quot; * 75) for eps in epsilons: calculated_value, iters = calculate_sin(x, eps) difference = abs(calculated_value - system_value) print(f&quot;{eps:&lt;15}{calculated_value:&lt;22.12f}{difference:&lt;22.12e}{iters:&lt;15}&quot;) # задание 20 import math def sin_series(x, eps): term = total = x n = 1 while abs(term) &gt; eps: term = -term * x * x / (2 * n * (2 * n + 1)) total += term n += 1 return total, n degrees = float(input(&quot;угол (в градусах): &quot;)) # приводим угол к [-180, 180], чтобы ряд быстро сходился и не терял точность x = math.radians((degrees + 180) % 360 - 180) exact = math.sin(x) print(f&quot;math.sin(x) = {exact:.10f}&quot;) for eps in (1e-3, 1e-6, 1e-9): val, n = sin_series(x, eps) print(f&quot;{eps}: {val:.10f} (ошибка {abs(val - exact):.2e}, итераций: {n})&quot;)">
+  <div class="card-head">
+    <span class="num">№ 20</span>
+    <span class="dt">05.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">sin(x) рядом Маклорена (1e-3, 1e-6, 1e-9)</h2>
+  </div>
+  <pre><code># Задание 20
+
+import math
+
+
+def sin_series(x, eps):
+    term = total = x
+    n = 1
+    while abs(term) &gt; eps:
+        term = -term * x * x / (2 * n * (2 * n + 1))
+        total += term
+        n += 1
+    return total, n
+
+
+degrees = float(input(&quot;Угол (в градусах): &quot;))
+# приводим угол к [-180, 180], чтобы ряд быстро сходился и не терял точность
+x = math.radians((degrees + 180) % 360 - 180)
+exact = math.sin(x)
+print(f&quot;math.sin(x) = {exact:.10f}&quot;)
+for eps in (1e-3, 1e-6, 1e-9):
+    val, n = sin_series(x, eps)
+    print(f&quot;{eps}: {val:.10f} (ошибка {abs(val - exact):.2e}, итераций: {n})&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Считываем угол degrees в градусах и сначала приводим его к диапазону от -180° до 180° по формуле (degrees + 180) % 360 - 180, а затем переводим в радианы через math.radians. Это нужно, чтобы на больших углах (например 1440° или 3600°) ряд Маклорена быстро сходился и не терял точность из-за огромных степеней. В функции sin_series(x, eps) каждый следующий член ряда считаем из предыдущего по формуле term = -term * x * x / (2 * n * (2 * n + 1)) до тех пор, пока abs(term) &gt; eps, и сравниваем результат с math.sin(x) для eps = 1e-3, 1e-6, 1e-9.</p>
+  </details>
+</article>
+
+<article id="t21" class="card g3" data-num="21" data-search="задание 21 №21 21 05.10.2026 сумма чисел во вложенном списке (не bool) сумма числовых элементов вложенный список int float bool рекурсия &#x27;&#x27;&#x27; напишите функцию, которая вычисляет сумму числовых элементов (только элементы типа int и float) в заданном списке (который может содержать данные разных типов (числа, строки, булевы значения, другие списки и т.д.). &#x27;&#x27;&#x27; def calc_int_or_float_in_chosen_list(smth): total_sum = 0 if isinstance(smth, (list, tuple)): for item in smth: total_sum += calc_int_or_float_in_chosen_list(item) elif isinstance(smth, (int, float)) and not isinstance(smth, bool): total_sum += smth return total_sum mixed_list = [ 1, &quot;строка&quot;, 2.5, true, [3, 4, &quot;текст&quot;, [5.5, false]], none, 6] result = calc_int_or_float_in_chosen_list(mixed_list) print(f&quot;сумма числовых элементов: {result}&quot;) # задание 21 def sum_numbers(items): total = 0 for item in items: if isinstance(item, list): total += sum_numbers(item) elif isinstance(item, (int, float)) and not isinstance(item, bool): total += item return total data = [10, &quot;текст&quot;, 3.5, true, [2, 4.5, &quot;abc&quot;, [1, false, none]], none, -5] print(sum_numbers(data))">
+  <div class="card-head">
+    <span class="num">№ 21</span>
+    <span class="dt">05.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Сумма чисел во вложенном списке (не bool)</h2>
+  </div>
+  <pre><code># Задание 21
+
+
+def sum_numbers(items):
+    total = 0
+    for item in items:
+        if isinstance(item, list):
+            total += sum_numbers(item)
+        elif isinstance(item, (int, float)) and not isinstance(item, bool):
+            total += item
+    return total
+
+
+data = [10, &quot;текст&quot;, 3.5, True, [2, 4.5, &quot;abc&quot;, [1, False, None]], None, -5]
+print(sum_numbers(data))</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция sum_numbers(items) обходит элементы списка циклом. Если элемент сам является списком (isinstance(item, list)), рекурсивно прибавляем sum_numbers(item). Если элемент — число (int или float), прибавляем его к total. Дополнительно проверяем not isinstance(item, bool), потому что в Python True и False считаются числами 1 и 0.</p>
+  </details>
+</article>
+
+<article id="t22" class="card g3" data-num="22" data-search="задание 22 №22 22 05.10.2026 количество чисел во вложенном списке количество чисел вложенный список рекурсия int float bool &#x27;&#x27;&#x27; напишите функцию, которая будет принимать список (который может содержать другие списки) и возвращать общее количество чисел в нем (в списке и в подсписках). примеры: [1, 3, 2, 89] (результат: 4) [1, [3, 4], [4, 5, [6, 58], 4], 27] (результат: 9) &#x27;&#x27;&#x27; def total_number_of_numbers_in_the_lists_and_sublists(smth): total_number_of_numbers = 0 if isinstance(smth, list): for item in smth: total_number_of_numbers += total_number_of_numbers_in_the_lists_and_sublists(item) elif isinstance(smth, (int, float)) and not isinstance(smth, bool): total_number_of_numbers += 1 return total_number_of_numbers example_1 = [1, 3, 2, 89] example_2 = [1, [3, 4], [4, 5, [6, 58], 4], 27] result_1 = total_number_of_numbers_in_the_lists_and_sublists(example_1) print(f&quot;сумма числовых элементов result_1: {result_1}&quot;) result_2 = total_number_of_numbers_in_the_lists_and_sublists(example_2) print(f&quot;сумма числовых элементов result_2: {result_2}&quot;) # задание 22 def count_numbers(items): total = 0 for item in items: if isinstance(item, list): total += count_numbers(item) elif isinstance(item, (int, float)) and not isinstance(item, bool): total += 1 return total print(count_numbers([1, 3, 2, 89])) print(count_numbers([1, [3, 4], [4, 5, [6, 58], 4], 27]))">
+  <div class="card-head">
+    <span class="num">№ 22</span>
+    <span class="dt">05.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Количество чисел во вложенном списке</h2>
+  </div>
+  <pre><code># Задание 22
+
+
+def count_numbers(items):
+    total = 0
+    for item in items:
+        if isinstance(item, list):
+            total += count_numbers(item)
+        elif isinstance(item, (int, float)) and not isinstance(item, bool):
+            total += 1
+    return total
+
+
+print(count_numbers([1, 3, 2, 89]))
+print(count_numbers([1, [3, 4], [4, 5, [6, 58], 4], 27]))</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Устроено точно так же, как задание 21: функция count_numbers(items) рекурсивно заходит во все вложенные списки, а для каждого числа (int или float, но не bool) прибавляет к счётчику total единицу.</p>
+  </details>
+</article>
+
+<article id="t23" class="card g3" data-num="23" data-search="задание 23 №23 23 05.10.2026 панцифровое число (все цифры 0–9) панцифровое число все цифры 0-9 множество set &#x27;&#x27;&#x27; панцифровое число — число, в котором хотя бы 1 раз содержится все цифры (0-9). напишите функцию, принимающую целое число и проверяющую, является ли оно панцифровым. &#x27;&#x27;&#x27; def is_pandigital_set(number): all_digits = {&#x27;0&#x27;, &#x27;1&#x27;, &#x27;2&#x27;, &#x27;3&#x27;, &#x27;4&#x27;, &#x27;5&#x27;, &#x27;6&#x27;, &#x27;7&#x27;, &#x27;8&#x27;, &#x27;9&#x27;} number_digits = set(str(abs(number))) return all_digits.issubset(number_digits) def is_pandigital_list(number): num_str = str(number) required_digits = [&#x27;0&#x27;, &#x27;1&#x27;, &#x27;2&#x27;, &#x27;3&#x27;, &#x27;4&#x27;, &#x27;5&#x27;, &#x27;6&#x27;, &#x27;7&#x27;, &#x27;8&#x27;, &#x27;9&#x27;] for digit in required_digits: if digit not in num_str: return false return true test_num = 1029384756 print(is_pandigital_set(test_num)) print(is_pandigital_list(test_num)) # задание 23 def is_pandigital(n): return len(set(str(abs(n)))) == 10 num = int(input(&quot;введите число: &quot;)) print(&quot;панцифровое&quot; if is_pandigital(num) else &quot;не панцифровое&quot;)">
+  <div class="card-head">
+    <span class="num">№ 23</span>
+    <span class="dt">05.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Панцифровое число (все цифры 0–9)</h2>
+  </div>
+  <pre><code># Задание 23
+
+
+def is_pandigital(n):
+    return len(set(str(abs(n)))) == 10
+
+
+num = int(input(&quot;Введите число: &quot;))
+print(&quot;Панцифровое&quot; if is_pandigital(num) else &quot;Не панцифровое&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция is_pandigital(n) берёт модуль числа, переводит его в строку и делает множество уникальных цифр set(str(abs(n))). Если в множестве ровно 10 элементов, значит в числе встретились все цифры от 0 до 9.</p>
+  </details>
+</article>
+
+<article id="t24" class="card g3" data-num="24" data-search="задание 24 №24 24 05.10.2026 скользящее число (соседние на ±1) скользящее число соседние цифры отличаются на 1 &#x27;&#x27;&#x27; напишите функцию, принимающую число и проверяющую, является ли оно скользящим. соседние цифры скользящего числа отличаются на единицу. &#x27;&#x27;&#x27; def is_stepping_number(number): num_str = str(abs(number)) if len(num_str) &lt; 2: return false digits = list(map(int, num_str)) for i in range(len(digits) - 1): if abs(digits[i] - digits[i + 1]) != 1: return false return true print(is_stepping_number(123432)) print(is_stepping_number(9876789)) print(is_stepping_number(1357)) print(is_stepping_number(43210)) print(is_stepping_number(7)) # задание 24 def is_stepping(n): s = str(abs(n)) if len(s) &lt; 2: return false for i in range(len(s) - 1): if abs(int(s[i]) - int(s[i + 1])) != 1: return false return true num = int(input(&quot;введите число: &quot;)) print(&quot;скользящее&quot; if is_stepping(num) else &quot;не скользящее&quot;)">
+  <div class="card-head">
+    <span class="num">№ 24</span>
+    <span class="dt">05.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Скользящее число (соседние на ±1)</h2>
+  </div>
+  <pre><code># Задание 24
+
+
+def is_stepping(n):
+    s = str(abs(n))
+    if len(s) &lt; 2:
+        return False
+    for i in range(len(s) - 1):
+        if abs(int(s[i]) - int(s[i + 1])) != 1:
+            return False
+    return True
+
+
+num = int(input(&quot;Введите число: &quot;))
+print(&quot;Скользящее&quot; if is_stepping(num) else &quot;Не скользящее&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция is_stepping(n) переводит модуль числа в строку s. Если цифр меньше двух, сразу возвращаем False. Иначе циклом проверяем каждую пару соседних цифр: если разница abs(int(s[i]) - int(s[i + 1])) не равна 1, возвращаем False; если все пары подошли — возвращаем True.</p>
+  </details>
+</article>
+
+<article id="t25" class="card g3" data-num="25" data-search="задание 25 №25 25 05.10.2026 интеграл x³ (левые прямоугольники) интеграл левых прямоугольников x^3 куб отрезок &#x27;&#x27;&#x27; реализуйте метод левых прямоугольниов для вычисления приближенного значения интеграла функции f()=x^3 на отрезке [a,b] &#x27;&#x27;&#x27; def example_of_left_rectangle_method(a, b, n): step = (b - a) / n total_sum = 0.0 for i in range(n): x_i = a + i * step f_xi = x_i ** 3 total_sum += f_xi return total_sum * step def correct_calc(a, b): return (((b**4) / 4) - ((a**4) / 4)) a, b, n = map(int, input(&quot;введите a, b и n (через пробел): &quot;).split()) print(f&quot;метод левых прямоугольников интеграла от {a} до {b} равно: {example_of_left_rectangle_method(a, b, n)}&quot;) print(f&quot;точное значение интеграла от {a} до {b} равно: {correct_calc(a, b)}&quot;) # задание 25 def left_rectangles(a, b, n): h = (b - a) / n total = 0 for i in range(n): total += (a + i * h) ** 3 return total * h a = float(input(&quot;a = &quot;)) b = float(input(&quot;b = &quot;)) n = int(input(&quot;n = &quot;)) print(&quot;интеграл:&quot;, left_rectangles(a, b, n))">
+  <div class="card-head">
+    <span class="num">№ 25</span>
+    <span class="dt">05.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Интеграл x³ (левые прямоугольники)</h2>
+  </div>
+  <pre><code># Задание 25
+
+
+def left_rectangles(a, b, n):
+    h = (b - a) / n
+    total = 0
+    for i in range(n):
+        total += (a + i * h) ** 3
+    return total * h
+
+
+a = float(input(&quot;a = &quot;))
+b = float(input(&quot;b = &quot;))
+n = int(input(&quot;n = &quot;))
+print(&quot;Интеграл:&quot;, left_rectangles(a, b, n))</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция left_rectangles(a, b, n) делит отрезок [a, b] на n равных кусков шириной h = (b - a) / n. В цикле для i от 0 до n - 1 берём левую границу прямоугольника a + i * h, возводим в куб (f(x) = x^3), складываем в total и в конце умножаем на h.</p>
+  </details>
+</article>
+
+<article id="t26" class="card g3" data-num="26" data-search="задание 26 №26 26 05.10.2026 интеграл x² (метод трапеций) интеграл трапеций x^2 квадрат отрезок &#x27;&#x27;&#x27; вычислите приближенное значение интеграла функции f()=x^2 на отрезке [a,b] методом трапеций &#x27;&#x27;&#x27; def example_of_trap_method(a, b, n): step = (b - a) / n total_sum = (a**2 + b**2) / 2 for i in range(1, n): x_i = a + i * step total_sum += x_i**2 return total_sum * step def correct_calc(a, b): return (((b**3) / 3) - ((a**3) / 3)) a, b, n = map(int, input(&quot;введите a, b и n (через пробел): &quot;).split()) print(f&quot;метод трапеций для интеграла от {a} до {b} равен: {example_of_trap_method(a, b, n)}&quot;) print(f&quot;точное значение интеграла от {a} до {b} равно: {correct_calc(a, b)}&quot;) # задание 26 def trapezoid(a, b, n): h = (b - a) / n total = (a ** 2 + b ** 2) / 2 for i in range(1, n): total += (a + i * h) ** 2 return total * h a = float(input(&quot;a = &quot;)) b = float(input(&quot;b = &quot;)) n = int(input(&quot;n = &quot;)) print(&quot;интеграл:&quot;, trapezoid(a, b, n))">
+  <div class="card-head">
+    <span class="num">№ 26</span>
+    <span class="dt">05.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Интеграл x² (метод трапеций)</h2>
+  </div>
+  <pre><code># Задание 26
+
+
+def trapezoid(a, b, n):
+    h = (b - a) / n
+    total = (a ** 2 + b ** 2) / 2
+    for i in range(1, n):
+        total += (a + i * h) ** 2
+    return total * h
+
+
+a = float(input(&quot;a = &quot;))
+b = float(input(&quot;b = &quot;))
+n = int(input(&quot;n = &quot;))
+print(&quot;Интеграл:&quot;, trapezoid(a, b, n))</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция trapezoid(a, b, n) считает интеграл от f(x) = x^2 методом трапеций с шагом h = (b - a) / n. В total сначала кладём полусумму значений на краях (a**2 + b**2) / 2, потом циклом прибавляем (a + i * h)**2 во всех внутренних точках и умножаем на h.</p>
+  </details>
+</article>
+
+<article id="t27" class="card g3" data-num="27" data-search="задание 27 №27 27 05.10.2026 интеграл x² трапециями с точностью eps интеграл трапеций заданной погрешностью точностью eps разбиений [в ведомости сапогова это задание 27 (на форуме опечатка в заголовке «задание 26»)] (задание 26) изменим условие задачи: вычислить определенный интеграл с заданной погрешностью. вывести количество разбиений # задание 27 def trapezoid(a, b, n): h = (b - a) / n total = (a ** 2 + b ** 2) / 2 for i in range(1, n): total += (a + i * h) ** 2 return total * h a = float(input(&quot;a = &quot;)) b = float(input(&quot;b = &quot;)) eps = float(input(&quot;eps = &quot;)) if eps &lt;= 0: print(&quot;точность eps должна быть больше 0&quot;) else: n = 2 prev = trapezoid(a, b, 1) curr = trapezoid(a, b, n) while abs(curr - prev) &gt; eps: prev = curr n *= 2 curr = trapezoid(a, b, n) print(f&quot;интеграл: {curr}, разбиений: {n}&quot;)">
+  <div class="card-head">
+    <span class="num">№ 27</span>
+    <span class="dt">05.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Интеграл x² трапециями с точностью eps</h2>
+  </div>
+  <pre><code># Задание 27
+
+
+def trapezoid(a, b, n):
+    h = (b - a) / n
+    total = (a ** 2 + b ** 2) / 2
+    for i in range(1, n):
+        total += (a + i * h) ** 2
+    return total * h
+
+
+a = float(input(&quot;a = &quot;))
+b = float(input(&quot;b = &quot;))
+eps = float(input(&quot;eps = &quot;))
+
+if eps &lt;= 0:
+    print(&quot;Точность eps должна быть больше 0&quot;)
+else:
+    n = 2
+    prev = trapezoid(a, b, 1)
+    curr = trapezoid(a, b, n)
+    while abs(curr - prev) &gt; eps:
+        prev = curr
+        n *= 2
+        curr = trapezoid(a, b, n)
+    print(f&quot;Интеграл: {curr}, разбиений: {n}&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Используем ту же функцию trapezoid(a, b, n) из задания 26 для интеграла от x^2. Сначала проверяем if eps &lt;= 0, чтобы программа не ушла в бесконечный цикл при нулевой или отрицательной точности. Если eps &gt; 0, считаем интеграл при n = 1 (prev) и n = 2 (curr) и удваиваем n (n *= 2), пока abs(curr - prev) &gt; eps. В конце выводим curr без обрезки до 6 знаков, чтобы сохранить всю запрошенную точность, и количество разбиений n.</p>
+  </details>
+</article>
+
+<article id="t28" class="card g4" data-num="28" data-search="задание 28 №28 28 19.10.2026 функция с *args и **kwargs (имя, дата, оценки) веселая функция args kwargs аргументы имя дата рождения оценки предметы (задание 28) веселая функция с набором аргументов # задание 28 def student_info(name, *birth_date, **subjects): print(&quot;имя:&quot;, name) if len(birth_date) == 1: print(&quot;дата рождения:&quot;, birth_date[0]) elif len(birth_date) == 3: d, m, y = birth_date print(f&quot;дата рождения: {d:02d}.{m:02d}.{y}&quot;) if subjects: print(&quot;оценки:&quot;) for subject, score in subjects.items(): print(f&quot; {subject}: {score}&quot;) student_info(&quot;иван&quot;) print() student_info(&quot;иван&quot;, &quot;20.10.2003&quot;, математика=5, физика=4, химия=3) print() student_info(&quot;анна&quot;, 5, 11, 2004, информатика=5, математика=5, история=4)">
+  <div class="card-head">
+    <span class="num">№ 28</span>
+    <span class="dt">19.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Функция с *args и **kwargs (имя, дата, оценки)</h2>
+  </div>
+  <pre><code># Задание 28
+
+
+def student_info(name, *birth_date, **subjects):
+    print(&quot;Имя:&quot;, name)
+    if len(birth_date) == 1:
+        print(&quot;Дата рождения:&quot;, birth_date[0])
+    elif len(birth_date) == 3:
+        d, m, y = birth_date
+        print(f&quot;Дата рождения: {d:02d}.{m:02d}.{y}&quot;)
+    if subjects:
+        print(&quot;Оценки:&quot;)
+        for subject, score in subjects.items():
+            print(f&quot;  {subject}: {score}&quot;)
+
+
+student_info(&quot;Иван&quot;)
+print()
+student_info(&quot;Иван&quot;, &quot;20.10.2003&quot;, математика=5, физика=4, химия=3)
+print()
+student_info(&quot;Анна&quot;, 5, 11, 2004, информатика=5, математика=5, история=4)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция student_info(name, *birth_date, **subjects) принимает обязательное имя name, любое количество позиционных аргументов в кортеж birth_date (0, 1 строка или 3 числа: день, месяц, год) и именованные аргументы предмет=оценка в словарь subjects. Затем красиво печатает имя, дату (если передали) и оценки циклом по subjects.items().</p>
+  </details>
+</article>
+
+<article id="t29" class="card g4" data-num="29" data-search="задание 29 №29 29 19.10.2026 своя функция my_zip(*args) my_zip zip аналог последовательностей кортежи без iter next (задание 29) my_zip() # задание 29 def my_zip(*args): if not args: return [] seqs = [] for arg in args: seqs.append(list(arg)) min_len = len(seqs[0]) for s in seqs: if len(s) &lt; min_len: min_len = len(s) result = [] for i in range(min_len): pair = [] for s in seqs: pair.append(s[i]) result.append(tuple(pair)) return result names = [&quot;иван&quot;, &quot;анна&quot;, &quot;петр&quot;] dates = [&quot;20.10&quot;, &quot;11.05&quot;] scores = [5, 4, 3, 5] print(my_zip(names, dates, scores)) print(my_zip(&quot;abc&quot;, range(1, 10), (10, 20, 30, 40))) print(my_zip())">
+  <div class="card-head">
+    <span class="num">№ 29</span>
+    <span class="dt">19.10</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Своя функция my_zip(*args)</h2>
+  </div>
+  <pre><code># Задание 29
+
+
+def my_zip(*args):
+    if not args:
+        return []
+    seqs = []
+    for arg in args:
+        seqs.append(list(arg))
+    min_len = len(seqs[0])
+    for s in seqs:
+        if len(s) &lt; min_len:
+            min_len = len(s)
+    result = []
+    for i in range(min_len):
+        pair = []
+        for s in seqs:
+            pair.append(s[i])
+        result.append(tuple(pair))
+    return result
+
+
+names = [&quot;Иван&quot;, &quot;Анна&quot;, &quot;Петр&quot;]
+dates = [&quot;20.10&quot;, &quot;11.05&quot;]
+scores = [5, 4, 3, 5]
+print(my_zip(names, dates, scores))
+print(my_zip(&quot;ABC&quot;, range(1, 10), (10, 20, 30, 40)))
+print(my_zip())</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция my_zip(*args) принимает любое число последовательностей. Если ничего не передали — возвращает []. Иначе переводит каждый аргумент в список (seqs), обычным циклом находит длину самого короткого списка min_len, а затем в двойном цикле собирает для каждого индекса i кортеж из i-х элементов всех списков.</p>
+  </details>
+</article>
+
+<article id="t30" class="card g4" data-num="30" data-search="задание 30 №30 30 16.11.2026 пароль из 16 букв и цифр пароль 16 символов буквы цифры случайный secrets string (задание 30) сгенерировать случайный пароль длиной 16 символов, состоящий из букв и цифр # задание 30 import secrets import string alphabet = string.ascii_letters + string.digits password = &quot;&quot;.join(secrets.choice(alphabet) for _ in range(16)) print(password)">
+  <div class="card-head">
+    <span class="num">№ 30</span>
+    <span class="dt">16.11</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Пароль из 16 букв и цифр</h2>
+  </div>
+  <pre><code># Задание 30
+
+import secrets
+import string
+
+alphabet = string.ascii_letters + string.digits
+password = &quot;&quot;.join(secrets.choice(alphabet) for _ in range(16))
+print(password)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Берём буквы и цифры из string и 16 раз выбираем случайный символ через secrets.choice.</p>
+  </details>
+</article>
+
+<article id="t31" class="card g4" data-num="31" data-search="задание 31 №31 31 16.11.2026 4 студента на автомат из 17 (sample) студенты подарок зачет автоматом random sample без повторений (задание 31) в нашей группе 17 студентов. определить 4 студентов, которые получат новогодний подарок (зачет &quot;автоматом&quot;) # задание 31 import random students = [ &quot;абдумелов егор&quot;, &quot;айдын давид&quot;, &quot;александров максим&quot;, &quot;алмосов денис&quot;, &quot;балянов арсений&quot;, &quot;бувашкин александр&quot;, &quot;волков дмитрий&quot;, &quot;волчков максим&quot;, &quot;горбунов егор&quot;, &quot;граховский иван&quot;, &quot;давыденко кирилл&quot;, &quot;егоров богдан&quot;, &quot;зорин никита&quot;, &quot;исмаилов али&quot;, &quot;каюсов елисей&quot;, &quot;кирюшкин глеб&quot;, &quot;костюков данила&quot;, ] winners = random.sample(students, 4) print(&quot;зачет «автоматом» получают:&quot;) for i, student in enumerate(winners, 1): print(f&quot;{i}. {student}&quot;)">
+  <div class="card-head">
+    <span class="num">№ 31</span>
+    <span class="dt">16.11</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">4 студента на автомат из 17 (sample)</h2>
+  </div>
+  <pre><code># Задание 31
+
+import random
+
+students = [
+    &quot;Абдумелов Егор&quot;, &quot;Айдын Давид&quot;, &quot;Александров Максим&quot;,
+    &quot;Алмосов Денис&quot;, &quot;Балянов Арсений&quot;, &quot;Бувашкин Александр&quot;,
+    &quot;Волков Дмитрий&quot;, &quot;Волчков Максим&quot;, &quot;Горбунов Егор&quot;,
+    &quot;Граховский Иван&quot;, &quot;Давыденко Кирилл&quot;, &quot;Егоров Богдан&quot;,
+    &quot;Зорин Никита&quot;, &quot;Исмаилов Али&quot;, &quot;Каюсов Елисей&quot;,
+    &quot;Кирюшкин Глеб&quot;, &quot;Костюков Данила&quot;,
+]
+
+winners = random.sample(students, 4)
+print(&quot;Зачёт «автоматом» получают:&quot;)
+for i, student in enumerate(winners, 1):
+    print(f&quot;{i}. {student}&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>В списке students записаны 17 студентов группы. Функция random.sample(students, 4) выбирает 4 случайных студента без повторений (один человек не выпадет дважды). Потом выводим победителей с нумерацией через enumerate(winners, 1).</p>
+  </details>
+</article>
+
+<article id="t32" class="card g4" data-num="32" data-search="задание 32 №32 32 16.11.2026 порядок дежурства (random.shuffle) студенты порядок дежурства перемешать random shuffle (задание 32) есть список студентов (фио). определить порядок дежурства # задание 32 import random students = [&quot;иванов&quot;, &quot;петров&quot;, &quot;сидоров&quot;, &quot;волков&quot;] random.shuffle(students) for i, s in enumerate(students, 1): print(f&quot;{i}. {s}&quot;)">
+  <div class="card-head">
+    <span class="num">№ 32</span>
+    <span class="dt">16.11</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Порядок дежурства (random.shuffle)</h2>
+  </div>
+  <pre><code># Задание 32
+
+import random
+
+students = [&quot;Иванов&quot;, &quot;Петров&quot;, &quot;Сидоров&quot;, &quot;Волков&quot;]
+random.shuffle(students)
+for i, s in enumerate(students, 1):
+    print(f&quot;{i}. {s}&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>random.shuffle() перемешивает список на месте, затем выводим нумерованный список.</p>
+  </details>
+</article>
+
+<article id="t33" class="card g4" data-num="33" data-search="задание 33 №33 33 16.11.2026 функции модуля secrets secrets token_hex token_urlsafe token_bytes choice randbelow randbits compare_digest (задание 33) secrets основные функции для генерации токенов secrets.token_hex(nbytes): возвращает случайную строку в шестнадцатеричном формате (0-9, a-f) secrets.token_urlsafe(nbytes): возвращает url-безопасную строку secrets.token_bytes(nbytes): возвращает случайную строку байтов генерация случайных чисел и выбора secrets.choice(sequence): выбирает один случайный элемент из непустой последовательности secrets.randbelow( n ): возвращает случайное целое число в диапазоне [0, n) secrets.randbits(k): возвращает целое число с k случайными битами безопасное сравнение строк secrets.compare_digest(a, b) сравнивает две строки (или байтовые объекты) за постоянное время # задание 33 import secrets import string alphabet = string.ascii_letters + string.digits password = &quot;&quot;.join(secrets.choice(alphabet) for _ in range(12)) print(&quot;token_hex:&quot;, secrets.token_hex(16)) print(&quot;token_urlsafe:&quot;, secrets.token_urlsafe(16)) print(&quot;token_bytes:&quot;, secrets.token_bytes(8)) print(&quot;choice (пароль):&quot;, password) print(&quot;randbelow:&quot;, secrets.randbelow(1000)) print(&quot;randbits:&quot;, secrets.randbits(16)) token = secrets.token_hex(8) print(&quot;compare_digest (верно):&quot;, secrets.compare_digest(token, token)) print(&quot;compare_digest (неверно):&quot;, secrets.compare_digest(token, &quot;0000&quot;))">
+  <div class="card-head">
+    <span class="num">№ 33</span>
+    <span class="dt">16.11</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Функции модуля secrets</h2>
+  </div>
+  <pre><code># Задание 33
+
+import secrets
+import string
+
+alphabet = string.ascii_letters + string.digits
+password = &quot;&quot;.join(secrets.choice(alphabet) for _ in range(12))
+
+print(&quot;token_hex:&quot;, secrets.token_hex(16))
+print(&quot;token_urlsafe:&quot;, secrets.token_urlsafe(16))
+print(&quot;token_bytes:&quot;, secrets.token_bytes(8))
+print(&quot;choice (пароль):&quot;, password)
+print(&quot;randbelow:&quot;, secrets.randbelow(1000))
+print(&quot;randbits:&quot;, secrets.randbits(16))
+
+token = secrets.token_hex(8)
+print(&quot;compare_digest (верно):&quot;, secrets.compare_digest(token, token))
+print(&quot;compare_digest (неверно):&quot;, secrets.compare_digest(token, &quot;0000&quot;))</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Показана работа функций модуля secrets (криптостойкий аналог random): token_hex(16), token_urlsafe(16) и token_bytes(8) генерируют случайные токены; secrets.choice(alphabet) собирает пароль из 12 символов; randbelow(1000) даёт случайное число от 0 до 999; randbits(16) — случайное 16-битное число; compare_digest безопасно сравнивает два токена.</p>
+  </details>
+</article>
+
+<article id="t34" class="card g5" data-num="34" data-search="задание 34 №34 34 30.11.2026 записать оценки сессии в csv csv файл записать сессия экзамен оценки writer (задание 34) пусть вы составляете отчет о результатах вашей экзаменационной сессии. вы хотите выгрузить данные о дисциплине и оценках (желаемых) в отдельный файл. todo: создать .csv файл с результатами вашей сессии. # задание 34 import csv results = [ (&quot;программирование на python&quot;, 5), (&quot;базы данных&quot;, 5), (&quot;дискретная математика&quot;, 4), (&quot;математический анализ&quot;, 4), (&quot;физика&quot;, 4), (&quot;иностранный язык&quot;, &quot;зачтено&quot;), (&quot;история россии&quot;, &quot;зачтено&quot;), (&quot;физическая культура&quot;, &quot;зачтено&quot;), ] with open(&quot;session_results.csv&quot;, &quot;w&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f: writer = csv.writer(f, delimiter=&quot;;&quot;) writer.writerow([&quot;дисциплина&quot;, &quot;оценка&quot;]) writer.writerows(results) print(&quot;готово: session_results.csv&quot;)">
+  <div class="card-head">
+    <span class="num">№ 34</span>
+    <span class="dt">30.11</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Записать оценки сессии в CSV</h2>
+  </div>
+  <pre><code># Задание 34
+
+import csv
+
+results = [
+    (&quot;Программирование на Python&quot;, 5),
+    (&quot;Базы данных&quot;, 5),
+    (&quot;Дискретная математика&quot;, 4),
+    (&quot;Математический анализ&quot;, 4),
+    (&quot;Физика&quot;, 4),
+    (&quot;Иностранный язык&quot;, &quot;зачтено&quot;),
+    (&quot;История России&quot;, &quot;зачтено&quot;),
+    (&quot;Физическая культура&quot;, &quot;зачтено&quot;),
+]
+
+with open(&quot;session_results.csv&quot;, &quot;w&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f:
+    writer = csv.writer(f, delimiter=&quot;;&quot;)
+    writer.writerow([&quot;Дисциплина&quot;, &quot;Оценка&quot;])
+    writer.writerows(results)
+
+print(&quot;Готово: session_results.csv&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>В списке results лежат кортежи (дисциплина, желаемая оценка). Открываем файл session_results.csv в кодировке utf-8-sig (чтобы Excel нормально читал русский текст), создаём csv.writer с разделителем &#x27;;&#x27; и записываем шапку и все строки через writerows().</p>
+  </details>
+</article>
+
+<article id="t35" class="card g5" data-num="35" data-search="задание 35 №35 35 30.11.2026 results1.csv → report.csv + топ-3 csv results1 report средний балл зачтено не зачтено defaultdict топ-3 (задание 35) пусть вы получили отчет об успеваемости вашей группы. каждая строка содержит имя студента, название дисциплины и результат (результат может быть оценкой от 2 до 5 или &quot;зачтено / не зачтено&quot;). необходимо прочитать .csv файл с результатами вашей группы и вычислить средний балл для каждого студента (при расчете зачеты не учитывать). помните, что один студент может сдать три дисциплины, а второй, например — только одну. итоговый результат записать в другой файл (&quot;report.csv&quot;), где будет имя студента, кол-во дисциплин и средний балл (учитывать, что студент может сдать не все дисциплины). todo: результат записать в файл &quot;report.csv&quot;; определить трех студентов с максимальным баллом. в качестве исходного файла с результатами можно выбрать один из предложенных вариантов (result1.csv - кодировка &quot;utf-8-sig&quot;, result2.csv - кодировка &quot;utf-8&quot;) (редактировал(а) смирнова светлана леонидовна - понедельник, 30 ноября 2026, 13:21) # задание 35 from collections import defaultdict import csv grades = defaultdict(list) with open(&quot;results1.csv&quot;, &quot;r&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f: for row in csv.dictreader(f, delimiter=&quot;;&quot;): name = row[&quot;фио&quot;].strip() res = row[&quot;результат&quot;].strip() # чтобы студент без оценок тоже попал в отчет grades[name] # берем только оценки 2-5, зачеты пропускаем if res.isdigit() and 2 &lt;= int(res) &lt;= 5: grades[name].append(int(res)) report = [] for name, marks in grades.items(): avg = round(sum(marks) / len(marks), 2) if marks else 0.0 report.append((name, len(marks), avg)) with open(&quot;report.csv&quot;, &quot;w&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f: writer = csv.writer(f, delimiter=&quot;;&quot;) writer.writerow([&quot;фио&quot;, &quot;количество дисциплин&quot;, &quot;средний балл&quot;]) writer.writerows(report) top3 = sorted(report, key=lambda x: x[2], reverse=true)[:3] for i, (name, cnt, avg) in enumerate(top3, 1): print(f&quot;{i}. {name} — {avg:.2f} (дисциплин: {cnt})&quot;)">
+  <div class="card-head">
+    <span class="num">№ 35</span>
+    <span class="dt">30.11</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">results1.csv → report.csv + топ-3</h2>
+  </div>
+  <pre><code># Задание 35
+
+from collections import defaultdict
+import csv
+
+grades = defaultdict(list)
+
+with open(&quot;results1.csv&quot;, &quot;r&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f:
+    for row in csv.DictReader(f, delimiter=&quot;;&quot;):
+        name = row[&quot;ФИО&quot;].strip()
+        res = row[&quot;Результат&quot;].strip()
+        # чтобы студент без оценок тоже попал в отчет
+        grades[name]
+        # берем только оценки 2-5, зачеты пропускаем
+        if res.isdigit() and 2 &lt;= int(res) &lt;= 5:
+            grades[name].append(int(res))
+
+report = []
+for name, marks in grades.items():
+    avg = round(sum(marks) / len(marks), 2) if marks else 0.0
+    report.append((name, len(marks), avg))
+
+with open(&quot;report.csv&quot;, &quot;w&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f:
+    writer = csv.writer(f, delimiter=&quot;;&quot;)
+    writer.writerow([&quot;ФИО&quot;, &quot;Количество дисциплин&quot;, &quot;Средний балл&quot;])
+    writer.writerows(report)
+
+top3 = sorted(report, key=lambda x: x[2], reverse=True)[:3]
+for i, (name, cnt, avg) in enumerate(top3, 1):
+    print(f&quot;{i}. {name} — {avg:.2f} (дисциплин: {cnt})&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Заводим словарь grades = defaultdict(list), который сам создаёт пустой список для нового студента. Читаем results1.csv через csv.DictReader: если в колонке &#x27;Результат&#x27; число от 2 до 5, добавляем его в grades[name] (зачёты пропускаем, но самого студента в словаре всё равно создаём). Считаем количество оценок и средний балл, пишем всё в report.csv и сортируем по среднему баллу (key=lambda x: x[2], reverse=True), чтобы вывести топ-3.</p>
+  </details>
+</article>
+
+<article id="t36" class="card g5" data-num="36" data-search="задание 36 №36 36 30.11.2026 анализ чата: топ-5 слов, топ-3 авторов чат сообщения лог counter defaultdict most_common слова авторы (задание 36) имеется список сообщений чата строками вида &quot;dd.mm.yyyy, hh:mm:ss_@имяпользователя — __сообщение__&quot;. todo: найти топ-5 самых частых слов во всех сообщениях без учета регистра и знаков препинания; сделать группировку сообщений по автору (используйте defaultdict(list)); вывести список трех самых активных авторов сообщений (используйте counter). # задание 36 from collections import counter, defaultdict import string messages = [ &quot;30.11.2026, 09:01:12_@анна — __привет! кто уже сделал задание по python?__&quot;, &quot;30.11.2026, 09:02:05_@иван — __привет, анна! я сделал первое задание.__&quot;, &quot;30.11.2026, 09:03:40_@мария — __я тоже делаю задание, python классный!__&quot;, &quot;30.11.2026, 09:05:11_@иван — __там нужно использовать словарь и список.__&quot;, &quot;30.11.2026, 09:06:30_@анна — __спасибо! а какое задание сложнее всего?__&quot;, &quot;30.11.2026, 09:08:19_@дмитрий — __привет всем! задание с файлами простое.__&quot;, &quot;30.11.2026, 09:10:02_@иван — __да, с csv и python работать удобно.__&quot;, &quot;30.11.2026, 09:12:45_@мария — __спасибо, иван! сейчас проверю свой код.__&quot;, &quot;30.11.2026, 09:15:20_@анна — __отлично, давайте сверим ответы позже.__&quot;, &quot;30.11.2026, 09:17:04_@иван — __хорошо, жду ваши ответы в чате!__&quot;, ] punct = string.punctuation + &quot;«»—…&quot; words = counter() by_author = defaultdict(list) authors = counter() for line in messages: # вытаскиваем автора и текст сообщения part = line.split(&quot;_@&quot;, 1)[1] author, raw = part.split(&quot; — &quot;, 1) text = raw.strip(&quot;_ &quot;) by_author[author].append(text) authors[author] += 1 for w in text.lower().split(): # убираем знаки препинания по краям слова w = w.strip(punct) if w: words[w] += 1 print(&quot;топ-5 слов:&quot;, words.most_common(5)) print(&quot;топ-3 авторов:&quot;, authors.most_common(3)) for author, msgs in by_author.items(): print(f&quot;@{author}: {msgs}&quot;)">
+  <div class="card-head">
+    <span class="num">№ 36</span>
+    <span class="dt">30.11</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Анализ чата: топ-5 слов, топ-3 авторов</h2>
+  </div>
+  <pre><code># Задание 36
+
+from collections import Counter, defaultdict
+import string
+
+messages = [
+    &quot;30.11.2026, 09:01:12_@Анна — __Привет! Кто уже сделал задание по Python?__&quot;,
+    &quot;30.11.2026, 09:02:05_@Иван — __Привет, Анна! Я сделал первое задание.__&quot;,
+    &quot;30.11.2026, 09:03:40_@Мария — __Я тоже делаю задание, Python классный!__&quot;,
+    &quot;30.11.2026, 09:05:11_@Иван — __Там нужно использовать словарь и список.__&quot;,
+    &quot;30.11.2026, 09:06:30_@Анна — __Спасибо! А какое задание сложнее всего?__&quot;,
+    &quot;30.11.2026, 09:08:19_@Дмитрий — __Привет всем! Задание с файлами простое.__&quot;,
+    &quot;30.11.2026, 09:10:02_@Иван — __Да, с CSV и Python работать удобно.__&quot;,
+    &quot;30.11.2026, 09:12:45_@Мария — __Спасибо, Иван! Сейчас проверю свой код.__&quot;,
+    &quot;30.11.2026, 09:15:20_@Анна — __Отлично, давайте сверим ответы позже.__&quot;,
+    &quot;30.11.2026, 09:17:04_@Иван — __Хорошо, жду ваши ответы в чате!__&quot;,
+]
+
+punct = string.punctuation + &quot;«»—…&quot;
+words = Counter()
+by_author = defaultdict(list)
+authors = Counter()
+
+for line in messages:
+    # вытаскиваем автора и текст сообщения
+    part = line.split(&quot;_@&quot;, 1)[1]
+    author, raw = part.split(&quot; — &quot;, 1)
+    text = raw.strip(&quot;_ &quot;)
+    by_author[author].append(text)
+    authors[author] += 1
+    for w in text.lower().split():
+        # убираем знаки препинания по краям слова
+        w = w.strip(punct)
+        if w:
+            words[w] += 1
+
+print(&quot;Топ-5 слов:&quot;, words.most_common(5))
+print(&quot;Топ-3 авторов:&quot;, authors.most_common(3))
+for author, msgs in by_author.items():
+    print(f&quot;@{author}: {msgs}&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Каждую строку чата режем через split(&#x27;_@&#x27;, 1) и split(&#x27; — &#x27;, 1), чтобы получить имя автора и текст сообщения (strip(&#x27;_ &#x27;) убирает подчёркивания по краям). Сообщения по авторам складываем в defaultdict(list), количество сообщений авторов и частоту слов (в нижнем регистре, без знаков препинания) считаем через два Counter. Методы most_common(5) и most_common(3) сразу дают топ-5 слов и топ-3 авторов.</p>
+  </details>
+</article>
+
+<article id="t37" class="card g5" data-num="37" data-search="задание 37 №37 37 30.11.2026 дней до дня рождения (3 формата, 29 фев) дата рождения дней до дня рождения datetime strptime високосный 29 февраля (задание 37) пользователь вводит дату рождения в одном из трех форматов: &quot;dd.mm.yyyy&quot;; &quot;dd/mm/yyyy&quot;; &quot;yyyy-mm-dd&quot;. todo: вычислить, сколько осталось дней до следующего дня рождения. # задание 37 from datetime import date, datetime def is_leap(year): return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0 def parse_date(s): s = s.strip() if &quot;.&quot; in s: return datetime.strptime(s, &quot;%d.%m.%y&quot;).date() if &quot;/&quot; in s: return datetime.strptime(s, &quot;%d/%m/%y&quot;).date() if &quot;-&quot; in s: return datetime.strptime(s, &quot;%y-%m-%d&quot;).date() return none def birthday_in_year(year, month, day): # в невисокосный год переносим 29 февраля на 28 if month == 2 and day == 29 and not is_leap(year): return date(year, 2, 28) return date(year, month, day) raw = input(&quot;дата рождения (dd.mm.yyyy, dd/mm/yyyy или yyyy-mm-dd): &quot;) birth = parse_date(raw) if birth is none: print(&quot;неверный формат даты&quot;) else: today = date.today() next_bd = birthday_in_year(today.year, birth.month, birth.day) # если др в этом году уже прошел, берем следующий год if next_bd &lt; today: next_bd = birthday_in_year(today.year + 1, birth.month, birth.day) print(&quot;дней до дня рождения:&quot;, (next_bd - today).days)">
+  <div class="card-head">
+    <span class="num">№ 37</span>
+    <span class="dt">30.11</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Дней до дня рождения (3 формата, 29 фев)</h2>
+  </div>
+  <pre><code># Задание 37
+
+from datetime import date, datetime
+
+
+def is_leap(year):
+    return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0
+
+
+def parse_date(s):
+    s = s.strip()
+    if &quot;.&quot; in s:
+        return datetime.strptime(s, &quot;%d.%m.%Y&quot;).date()
+    if &quot;/&quot; in s:
+        return datetime.strptime(s, &quot;%d/%m/%Y&quot;).date()
+    if &quot;-&quot; in s:
+        return datetime.strptime(s, &quot;%Y-%m-%d&quot;).date()
+    return None
+
+
+def birthday_in_year(year, month, day):
+    # в невисокосный год переносим 29 февраля на 28
+    if month == 2 and day == 29 and not is_leap(year):
+        return date(year, 2, 28)
+    return date(year, month, day)
+
+
+raw = input(&quot;Дата рождения (dd.mm.yyyy, dd/mm/yyyy или yyyy-mm-dd): &quot;)
+birth = parse_date(raw)
+
+if birth is None:
+    print(&quot;Неверный формат даты&quot;)
+else:
+    today = date.today()
+    next_bd = birthday_in_year(today.year, birth.month, birth.day)
+    # если др в этом году уже прошел, берем следующий год
+    if next_bd &lt; today:
+        next_bd = birthday_in_year(today.year + 1, birth.month, birth.day)
+    print(&quot;Дней до дня рождения:&quot;, (next_bd - today).days)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция parse_date определяет формат даты по разделителю (&#x27;.&#x27;, &#x27;/&#x27; или &#x27;-&#x27;) и переводит строку в дату через datetime.strptime. Функция birthday_in_year строит дату дня рождения в нужном году (если человек родился 29 февраля, а год невисокосный — переносит на 28 февраля, проверяя год функцией is_leap). Если день рождения в этом году уже прошёл, берём следующий год и выводим разницу (next_bd - today).days.</p>
+  </details>
+</article>
+
+<article id="t38" class="card g5" data-num="38" data-search="задание 38 №38 38 30.11.2026 2 функции паролей: random vs secrets пароли n штук две функции random choices secrets choice уникальные файлы txt (задание 38) пользователь вводит число n - число паролей. todo: напишите две функции для генерации паролей (в первой при помощи random.choices, во второй - secrets.choice) сгенерируйте два набора по n паролей с помощью каждой из функций определите число уникальных паролей в каждом наборе, сравните результаты выгрузите уникальные пароли из каждого набора в файлы pass_random.txt и pass_secrets.txt (редактировал(а) смирнова светлана леонидовна - понедельник, 30 ноября 2026, 13:53) # задание 38 import random import secrets import string alphabet = string.ascii_letters + string.digits def gen_random(length=8): return &quot;&quot;.join(random.choices(alphabet, k=length)) def gen_secrets(length=8): res = &quot;&quot; for _ in range(length): res += secrets.choice(alphabet) return res n = int(input(&quot;введите n: &quot;)) # множества сразу убирают дубликаты pass_random = {gen_random() for _ in range(n)} pass_secrets = {gen_secrets() for _ in range(n)} print(f&quot;random.choices: {len(pass_random)} из {n}&quot;) print(f&quot;secrets.choice: {len(pass_secrets)} из {n}&quot;) if len(pass_random) &gt; len(pass_secrets): print(&quot;больше уникальных у random.choices&quot;) elif len(pass_secrets) &gt; len(pass_random): print(&quot;больше уникальных у secrets.choice&quot;) else: print(&quot;количество уникальных совпадает&quot;) with open(&quot;pass_random.txt&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f: for p in sorted(pass_random): f.write(p + &quot;\n&quot;) with open(&quot;pass_secrets.txt&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f: for p in sorted(pass_secrets): f.write(p + &quot;\n&quot;)">
+  <div class="card-head">
+    <span class="num">№ 38</span>
+    <span class="dt">30.11</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">2 функции паролей: random vs secrets</h2>
+  </div>
+  <pre><code># Задание 38
+
+import random
+import secrets
+import string
+
+alphabet = string.ascii_letters + string.digits
+
+
+def gen_random(length=8):
+    return &quot;&quot;.join(random.choices(alphabet, k=length))
+
+
+def gen_secrets(length=8):
+    res = &quot;&quot;
+    for _ in range(length):
+        res += secrets.choice(alphabet)
+    return res
+
+
+n = int(input(&quot;Введите n: &quot;))
+
+# множества сразу убирают дубликаты
+pass_random = {gen_random() for _ in range(n)}
+pass_secrets = {gen_secrets() for _ in range(n)}
+
+print(f&quot;random.choices: {len(pass_random)} из {n}&quot;)
+print(f&quot;secrets.choice: {len(pass_secrets)} из {n}&quot;)
+
+if len(pass_random) &gt; len(pass_secrets):
+    print(&quot;Больше уникальных у random.choices&quot;)
+elif len(pass_secrets) &gt; len(pass_random):
+    print(&quot;Больше уникальных у secrets.choice&quot;)
+else:
+    print(&quot;Количество уникальных совпадает&quot;)
+
+with open(&quot;pass_random.txt&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    for p in sorted(pass_random):
+        f.write(p + &quot;\n&quot;)
+
+with open(&quot;pass_secrets.txt&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    for p in sorted(pass_secrets):
+        f.write(p + &quot;\n&quot;)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Написаны две функции генерации 8-символьного пароля: gen_random (через random.choices) и gen_secrets (циклом через secrets.choice). Генерируем по n паролей каждой функцией и сразу складываем в множества pass_random и pass_secrets — они автоматически убирают повторы. Сравниваем их длины и сохраняем отсортированные пароли в pass_random.txt и pass_secrets.txt.</p>
+  </details>
+</article>
+
+<article id="t39" class="card g6" data-num="39" data-search="задание 39 №39 39 14.12.2026 second_max(nums) — 2-й максимум second_max второй максимум уникальный список none (задание 39) 1. напишите функцию second_max(nums: list[int]) -&gt; int | none, которая возвращает второй по величине уникальный элемент. если такого нет (список пуст, все элементы равны или один элемент) - вернуть none. пример: second_max([5, 1, 4, 5, 2]) # 4 second_max([3, 3, 3]) # none second_max([]) # none second_max([7]) # none # задание 39 def second_max(nums): unique = sorted(set(nums)) if len(unique) &lt; 2: return none return unique[-2] for data in ([5, 1, 4, 5, 2], [3, 3, 3], [], [7]): print(data, &quot;-&gt;&quot;, second_max(data))">
+  <div class="card-head">
+    <span class="num">№ 39</span>
+    <span class="dt">14.12</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">second_max(nums) — 2-й максимум</h2>
+  </div>
+  <pre><code># Задание 39
+
+
+def second_max(nums):
+    unique = sorted(set(nums))
+    if len(unique) &lt; 2:
+        return None
+    return unique[-2]
+
+
+for data in ([5, 1, 4, 5, 2], [3, 3, 3], [], [7]):
+    print(data, &quot;-&gt;&quot;, second_max(data))</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция second_max(nums) убирает дубликаты через set(nums) и сортирует уникальные числа по возрастанию через sorted(). Если чисел меньше двух — возвращаем None, иначе предпоследний элемент unique[-2] (он и есть второй по величине).</p>
+  </details>
+</article>
+
+<article id="t40" class="card g6" data-num="40" data-search="задание 40 №40 40 14.12.2026 get_path(d, path, default) — путь в dict get_path вложенный словарь путь точки ключ default (задание 40) 2. напишите функцию get_path(d: dict, path: str, default=none), которая возвращает значение по пути вида &quot;a.b.c&quot;. если на любом шаге ключа нет, вернуть default. пример: w = {&quot;a&quot;: {&quot;b&quot;: {&quot;c&quot;: {&quot;do&quot;:865}, &quot;x&quot;: [1, 2]}}, &quot;y&quot;: 0} get_path(w, &quot;a.b.c&quot;) # {&#x27;d&#x27;: 865} get_path(w, &quot;a.b.x&quot;) # [1, 2] get_path(w, &quot;a.b.c.do&quot;) # 865 get_path(w, &quot;a.b.z&quot;, &quot;+&quot;) # &#x27;+&#x27; get_path(w, &quot;y&quot;) # 0 get_path(w, &quot;z&quot;) # none # задание 40 def get_path(d, path, default=none): if not path: return default cur = d # спускаемся по ключам, пока попадаются словари for key in path.split(&quot;.&quot;): if isinstance(cur, dict) and key in cur: cur = cur[key] else: return default return cur w = {&quot;a&quot;: {&quot;b&quot;: {&quot;c&quot;: {&quot;do&quot;: 865}, &quot;x&quot;: [1, 2]}}, &quot;y&quot;: 0} print(get_path(w, &quot;a.b.c&quot;)) print(get_path(w, &quot;a.b.x&quot;)) print(get_path(w, &quot;a.b.c.do&quot;)) print(get_path(w, &quot;a.b.z&quot;, &quot;+&quot;)) print(get_path(w, &quot;y&quot;)) print(get_path(w, &quot;z&quot;))">
+  <div class="card-head">
+    <span class="num">№ 40</span>
+    <span class="dt">14.12</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">get_path(d, path, default) — путь в dict</h2>
+  </div>
+  <pre><code># Задание 40
+
+
+def get_path(d, path, default=None):
+    if not path:
+        return default
+    cur = d
+    # спускаемся по ключам, пока попадаются словари
+    for key in path.split(&quot;.&quot;):
+        if isinstance(cur, dict) and key in cur:
+            cur = cur[key]
+        else:
+            return default
+    return cur
+
+
+w = {&quot;a&quot;: {&quot;b&quot;: {&quot;c&quot;: {&quot;do&quot;: 865}, &quot;x&quot;: [1, 2]}}, &quot;y&quot;: 0}
+print(get_path(w, &quot;a.b.c&quot;))
+print(get_path(w, &quot;a.b.x&quot;))
+print(get_path(w, &quot;a.b.c.do&quot;))
+print(get_path(w, &quot;a.b.z&quot;, &quot;+&quot;))
+print(get_path(w, &quot;y&quot;))
+print(get_path(w, &quot;z&quot;))</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция get_path(d, path, default=None) режет строку path по точкам (path.split(&#x27;.&#x27;)) и в цикле спускается по словарю cur. На каждом шаге проверяем, что cur — это словарь (isinstance(cur, dict)) и ключ key в нём есть. Если хоть на одном шаге ключа нет или попался не словарь — сразу возвращаем default.</p>
+  </details>
+</article>
+
+<article id="t41" class="card g6" data-num="41" data-search="задание 41 №41 41 14.12.2026 календарная сетка месяца month_grid календарь сетка месяца month_grid print_month_grid datetime timedelta weekday недели (задание 41) 3. получите &quot;рабочий календарь&quot; на месяц - таблицу, в которой для конкретного месяца дни распределены по конкретным неделям (пн–вс). напишите функцию month_grid(year: int, month: int) -&gt; list[list[int | none]], которая возвращает список недель месяца, где каждая неделя состоит из 7 элементов (пустые дни обозначаются none) модуль calendar использовать запрещено (используйте date(year, month, 1).weekday() и timedelta(days=1)) пример (декабрь 2026, начинается со вторника): month_grid(2026, 12)-&gt; [[none, 1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12, 13], [14, 15, 16,17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, none, none, none]] *для вывода результата на экран напишите функцию print_month_grid(mg:list), которая выводит рабочий календарь на месяц в виде красивой таблички (можно добавить обозначение дней недели) # задание 41 from datetime import date, timedelta def month_grid(year, month): cur = date(year, month, 1) # пустые ячейки до 1 числа месяца week = [none] * cur.weekday() grid = [] while cur.month == month: week.append(cur.day) if len(week) == 7: grid.append(week) week = [] cur += timedelta(days=1) # добиваем последнюю неделю до 7 дней if week: week += [none] * (7 - len(week)) grid.append(week) return grid def print_month_grid(mg): print(&quot;пн вт ср чт пт сб вс&quot;) for week in mg: for d in week: if d is none: print(&quot; &quot;, end=&quot; &quot;) else: print(f&quot;{d:&gt;2}&quot;, end=&quot; &quot;) print() grid = month_grid(2026, 12) print(grid) print_month_grid(grid)">
+  <div class="card-head">
+    <span class="num">№ 41</span>
+    <span class="dt">14.12</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Календарная сетка месяца month_grid</h2>
+  </div>
+  <pre><code># Задание 41
+
+from datetime import date, timedelta
+
+
+def month_grid(year, month):
+    cur = date(year, month, 1)
+    # пустые ячейки до 1 числа месяца
+    week = [None] * cur.weekday()
+    grid = []
+
+    while cur.month == month:
+        week.append(cur.day)
+        if len(week) == 7:
+            grid.append(week)
+            week = []
+        cur += timedelta(days=1)
+
+    # добиваем последнюю неделю до 7 дней
+    if week:
+        week += [None] * (7 - len(week))
+        grid.append(week)
+
+    return grid
+
+
+def print_month_grid(mg):
+    print(&quot;Пн Вт Ср Чт Пт Сб Вс&quot;)
+    for week in mg:
+        for d in week:
+            if d is None:
+                print(&quot;  &quot;, end=&quot; &quot;)
+            else:
+                print(f&quot;{d:&gt;2}&quot;, end=&quot; &quot;)
+        print()
+
+
+grid = month_grid(2026, 12)
+print(grid)
+print_month_grid(grid)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция month_grid(year, month) начинает с 1-го числа месяца (date(year, month, 1)) и ставит в начале первой недели столько None, какой день недели у 1-го числа (cur.weekday()). Пока месяц не сменился, добавляем день в week и прибавляем timedelta(days=1); когда набралось 7 дней, переносим неделю в grid. Неполную последнюю неделю добиваем None до 7. Функция print_month_grid печатает шапку Пн–Вс и циклом выводит числа с выравниванием.</p>
+  </details>
+</article>
+
+<article id="t42" class="card g6" data-num="42" data-search="задание 42 №42 42 14.12.2026 join_orders(users.csv, orders.csv) join_orders users orders csv заказы пользователи цена float (задание 42) 4. даны два csv-файла с разделителем, в которых содержится информация о пользователях и их заказах: 1) users.csv: id;name;city 2) orders.csv: user_id;item;price напишите функцию join_orders(users_path: str, orders_path: str) -&gt; list[dict], которая возвращает список словарей {&quot;name&quot;: ..., &quot;city&quot;: ..., &quot;item&quot;: ..., &quot;price&quot;: float}. заказы пользователей, которых нет в users.csv, пропускаются. цена приводится к float; если цены некорректные, строку пропускаем. пример: users.csv: 1;иван;москва 2;петр;санкт-петербург orders.csv: 1;книга;750.50 2;карандаш;150 9;скоросшиватель;280.50 2;ручка;рубль 1;линейка;120.70 join_orders(&quot;users.csv&quot;, &quot;orders.csv&quot;)-&gt; [{&#x27;name&#x27;: &#x27;иван&#x27;, &#x27;city&#x27;: &#x27;москва&#x27;, &#x27;item&#x27;: &#x27;книга&#x27;, &#x27;price&#x27;: 750.5}, {&#x27;name&#x27;: &#x27;иван&#x27;, &#x27;city&#x27;: &#x27;москва&#x27;, &#x27;item&#x27;: &#x27;линейка&#x27;, &#x27;price&#x27;: 120.7}, {&#x27;name&#x27;: &#x27;петр&#x27;, &#x27;city&#x27;: &#x27;санкт-петербург&#x27;, &#x27;item&#x27;: &#x27;карандаш&#x27;, &#x27;price&#x27;: 150.0}] # задание 42 import csv def is_float(s): # проверяем число вручную без try/except s = s.strip() if not s: return false if s[0] in (&quot;+&quot;, &quot;-&quot;): s = s[1:] if not s or s.count(&quot;.&quot;) &gt; 1: return false return s.replace(&quot;.&quot;, &quot;&quot;, 1).isdigit() def join_orders(users_path, orders_path): users = {} with open(users_path, &quot;r&quot;, encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as f: for row in csv.reader(f, delimiter=&quot;;&quot;): if len(row) &gt;= 3: users[row[0].strip()] = (row[1].strip(), row[2].strip()) result = [] with open(orders_path, &quot;r&quot;, encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as f: for row in csv.reader(f, delimiter=&quot;;&quot;): if len(row) &lt; 3: continue uid, item, price = row[0].strip(), row[1].strip(), row[2].strip() # пропускаем неизвестных пользователей и битые цены if uid in users and is_float(price): name, city = users[uid] result.append({ &quot;name&quot;: name, &quot;city&quot;: city, &quot;item&quot;: item, &quot;price&quot;: float(price), }) return result for rec in join_orders(&quot;users.csv&quot;, &quot;orders.csv&quot;): print(rec)">
+  <div class="card-head">
+    <span class="num">№ 42</span>
+    <span class="dt">14.12</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">join_orders(users.csv, orders.csv)</h2>
+  </div>
+  <pre><code># Задание 42
+
+import csv
+
+
+def is_float(s):
+    # проверяем число вручную без try/except
+    s = s.strip()
+    if not s:
+        return False
+    if s[0] in (&quot;+&quot;, &quot;-&quot;):
+        s = s[1:]
+    if not s or s.count(&quot;.&quot;) &gt; 1:
+        return False
+    return s.replace(&quot;.&quot;, &quot;&quot;, 1).isdigit()
+
+
+def join_orders(users_path, orders_path):
+    users = {}
+    with open(users_path, &quot;r&quot;, encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as f:
+        for row in csv.reader(f, delimiter=&quot;;&quot;):
+            if len(row) &gt;= 3:
+                users[row[0].strip()] = (row[1].strip(), row[2].strip())
+
+    result = []
+    with open(orders_path, &quot;r&quot;, encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as f:
+        for row in csv.reader(f, delimiter=&quot;;&quot;):
+            if len(row) &lt; 3:
+                continue
+            uid, item, price = row[0].strip(), row[1].strip(), row[2].strip()
+            # пропускаем неизвестных пользователей и битые цены
+            if uid in users and is_float(price):
+                name, city = users[uid]
+                result.append({
+                    &quot;name&quot;: name,
+                    &quot;city&quot;: city,
+                    &quot;item&quot;: item,
+                    &quot;price&quot;: float(price),
+                })
+    return result
+
+
+for rec in join_orders(&quot;users.csv&quot;, &quot;orders.csv&quot;):
+    print(rec)</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Сначала читаем users.csv и складываем пользователей в словарь users[id] = (name, city). Потом читаем orders.csv: для каждой строки проверяем, есть ли uid в словаре users и корректна ли цена (функция is_float проверяет строку вручную без try/except: убирает знак +/-, проверяет что не больше одной точки и остальные символы — цифры). Подходящие заказы добавляем в список словарей с float(price).</p>
+  </details>
+</article>
+
+<article id="t43" class="card g6" data-num="43" data-search="задание 43 №43 43 14.12.2026 moodle: chainmap, get_string, tiny.csv moodle локализация php lang zip chainmap get_string tiny csv параметр $a (задание 43) 5. локализация в moodle сводится к одному правилу: в коде нет ни одной строки, видимой пользователю. все тексты кнопок, подсказок и сообщений хранятся в языковых файлах и выводятся через функцию get_string(). администратор может менять их без правки кода через настройку языка или локализацию плагина moodle. каждый компонент имеет собственный языковой файл: lang/en/local_hello.php для плагина local_hello. английский файл обязателен и является источником истины. файлы других языков (lang/ru/...) добавляются поверх; если строки в них нет, moodle берет английскую. кодировка: файлы строк должны быть в utf-8 без bom. пример языкового модуля (для плагина local_hello): ... $string[&#x27;pluginname&#x27;] = &#x27;hello&#x27;; $string[&#x27;notesfor&#x27;] = &#x27;notes of {$a}&#x27;; $string[&#x27;studentcount&#x27;] = &#x27;{$a-&gt;count} students in {$a-&gt;course}&#x27;; ... функция get_string() принимает ключ и компонент (+ необязательный параметр $a). например, для плагина local_hello: title = get_string(&#x27;pluginname&#x27;, &#x27;local_hello&#x27;); в папке lang лежат два языковые модули для плагинов tiny и test (для английского и русского языка). сформируйте словарь, ключами которого будут имена плагинов, а значениями - chainmap со значениями строк для русской и английсткой локализаций. напишите функцию get_string(), имитирующую поведение аналогичной функции из api moodle. сформируйте файл tiny.csv, содержащий табличную информацию вида: &quot;ключ;русский текст;русский текст с параметром&quot;, где ключи берем из английского языкового модуля (там строк больше), русский текст - соответствует русской локализации (при отсутствии значения, соответствующего ключу, - английскому модулю), русский текст с параметром - если значение строки содержит параметр $a, замените его на значение третьего параметра функции get_string() - пусть это будет случайное число. # задание 43 from collections import chainmap import csv import random def parse_lang(path): data = {} with open(path, &quot;r&quot;, encoding=&quot;utf-8&quot;) as f: for line in f: line = line.strip() if not line.startswith(&quot;$string[&quot;): continue left, right = line.split(&quot;=&quot;, 1) k1, k2 = left.find(&quot;&#x27;&quot;) + 1, left.rfind(&quot;&#x27;&quot;) v1, v2 = right.find(&quot;&#x27;&quot;) + 1, right.rfind(&quot;&#x27;&quot;) if k1 &gt; 0 and k2 &gt; k1 and v2 &gt;= v1: data[left[k1:k2]] = right[v1:v2] return data langs = {} for plugin in (&quot;tiny&quot;, &quot;test&quot;): en_dict = parse_lang(f&quot;lang/en/{plugin}.php&quot;) ru_dict = parse_lang(f&quot;lang/ru/{plugin}.php&quot;) # сначала ищем в русском, если нет - в английском langs[plugin] = chainmap(ru_dict, en_dict) def get_string(identifier, component, a=none): if component not in langs or identifier not in langs[component]: return f&quot;[[{identifier}]]&quot; text = langs[component][identifier] if a is not none: if isinstance(a, dict): for k, v in a.items(): text = text.replace(f&quot;{{$a-&gt;{k}}}&quot;, str(v)) else: # в ru-файле местами русская буква а text = text.replace(&quot;{$a}&quot;, str(a)).replace(&quot;{$а}&quot;, str(a)) return text with open(&quot;tiny.csv&quot;, &quot;w&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f: writer = csv.writer(f, delimiter=&quot;;&quot;) writer.writerow([&quot;ключ&quot;, &quot;русский текст&quot;, &quot;русский текст с параметром&quot;]) for key in langs[&quot;tiny&quot;].maps[1]: ru_text = get_string(key, &quot;tiny&quot;) if &quot;{$a}&quot; in ru_text or &quot;{$а}&quot; in ru_text: with_param = get_string(key, &quot;tiny&quot;, random.randint(1, 100)) else: with_param = ru_text writer.writerow([key, ru_text, with_param]) print(&quot;плагины:&quot;, list(langs.keys())) print(get_string(&quot;pluginname&quot;, &quot;test&quot;)) print(get_string(&quot;count&quot;, &quot;test&quot;, 5)) print(get_string(&quot;get_string&quot;, &quot;test&quot;))">
+  <div class="card-head">
+    <span class="num">№ 43</span>
+    <span class="dt">14.12</span>
+    <a class="top-link" href="#top">↑ Вверх</a>
+    <h2 class="title">Moodle: ChainMap, get_string, tiny.csv</h2>
+  </div>
+  <pre><code># Задание 43
+
+from collections import ChainMap
+import csv
+import random
+
+
+def parse_lang(path):
+    data = {}
+    with open(path, &quot;r&quot;, encoding=&quot;utf-8&quot;) as f:
+        for line in f:
+            line = line.strip()
+            if not line.startswith(&quot;$string[&quot;):
+                continue
+            left, right = line.split(&quot;=&quot;, 1)
+            k1, k2 = left.find(&quot;&#x27;&quot;) + 1, left.rfind(&quot;&#x27;&quot;)
+            v1, v2 = right.find(&quot;&#x27;&quot;) + 1, right.rfind(&quot;&#x27;&quot;)
+            if k1 &gt; 0 and k2 &gt; k1 and v2 &gt;= v1:
+                data[left[k1:k2]] = right[v1:v2]
+    return data
+
+
+langs = {}
+for plugin in (&quot;tiny&quot;, &quot;test&quot;):
+    en_dict = parse_lang(f&quot;lang/en/{plugin}.php&quot;)
+    ru_dict = parse_lang(f&quot;lang/ru/{plugin}.php&quot;)
+    # сначала ищем в русском, если нет - в английском
+    langs[plugin] = ChainMap(ru_dict, en_dict)
+
+
+def get_string(identifier, component, a=None):
+    if component not in langs or identifier not in langs[component]:
+        return f&quot;[[{identifier}]]&quot;
+    text = langs[component][identifier]
+    if a is not None:
+        if isinstance(a, dict):
+            for k, v in a.items():
+                text = text.replace(f&quot;{{$a-&gt;{k}}}&quot;, str(v))
+        else:
+            # в ru-файле местами русская буква а
+            text = text.replace(&quot;{$a}&quot;, str(a)).replace(&quot;{$а}&quot;, str(a))
+    return text
+
+
+with open(&quot;tiny.csv&quot;, &quot;w&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f:
+    writer = csv.writer(f, delimiter=&quot;;&quot;)
+    writer.writerow([&quot;ключ&quot;, &quot;русский текст&quot;, &quot;русский текст с параметром&quot;])
+    for key in langs[&quot;tiny&quot;].maps[1]:
+        ru_text = get_string(key, &quot;tiny&quot;)
+        if &quot;{$a}&quot; in ru_text or &quot;{$а}&quot; in ru_text:
+            with_param = get_string(key, &quot;tiny&quot;, random.randint(1, 100))
+        else:
+            with_param = ru_text
+        writer.writerow([key, ru_text, with_param])
+
+print(&quot;Плагины:&quot;, list(langs.keys()))
+print(get_string(&quot;pluginname&quot;, &quot;test&quot;))
+print(get_string(&quot;count&quot;, &quot;test&quot;, 5))
+print(get_string(&quot;get_string&quot;, &quot;test&quot;))</code></pre>
+  <details class="expl">
+    <summary>Как объяснить преподу</summary>
+    <p>Функция parse_lang читает PHP-файл построчно: ищет строки, начинающиеся с &#x27;$string[&#x27;, делит по &#x27;=&#x27; и вытаскивает ключ и текст между кавычками. Для плагинов tiny и test собираем ChainMap(ru_dict, en_dict) — он сначала ищет перевод в русском словаре, а если ключа там нет, берёт из английского. Функция get_string подставляет параметр a вместо {$a} (и опечатки {$а} с русской буквой а). В конце по всем ключам английского tiny (maps[1]) записываем таблицу в tiny.csv.</p>
+  </details>
+</article>
+
+  </main>
+  <div class="empty-msg" id="emptyMsg">Ничего не найдено. Попробуй другое слово или номер (1–43).</div>
+</div>
+
+<script>
+(function () {
+  // Активируем живой поиск только там, где JS реально выполняется
+  var root = document.getElementById('appRoot');
+  root.classList.add('js-on');
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var qEl = document.getElementById('q');
+  var clearBtn = document.getElementById('clearBtn');
+  var cntEl = document.getElementById('cnt');
+  var emptyMsg = document.getElementById('emptyMsg');
+  var grpRadios = document.querySelectorAll('input[name="grp"]');
+  var quickIdx = document.querySelector('details.quick-index');
+  if (quickIdx) quickIdx.open = false;
+
+  function norm(s) {
+    return s.toLowerCase().replace(/ё/g, 'е').trim();
+  }
+
+  function applySearch() {
+    var raw = qEl.value;
+    clearBtn.classList.toggle('show', raw.length > 0);
+    var qNorm = norm(raw);
+    var terms = qNorm ? qNorm.split(/\s+/) : [];
+    var isExactNum = /^\d+$/.test(qNorm) && Number(qNorm) >= 1 && Number(qNorm) <= 43;
+
+    if (terms.length === 0) {
+      var visibleByCss = 0;
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].classList.remove('js-hidden', 'js-shown');
+        if (window.getComputedStyle(cards[i]).display !== 'none') visibleByCss++;
+      }
+      cntEl.textContent = visibleByCss + '/43';
+      emptyMsg.classList.remove('show');
+      return;
+    }
+
+    var shown = 0;
+    for (var j = 0; j < cards.length; j++) {
+      var c = cards[j];
+      var ok = false;
+      if (isExactNum) {
+        ok = (c.getAttribute('data-num') === qNorm);
+      } else {
+        var hay = c.getAttribute('data-search') || '';
+        ok = true;
+        for (var k = 0; k < terms.length; k++) {
+          if (hay.indexOf(terms[k]) === -1) { ok = false; break; }
+        }
+      }
+      c.classList.toggle('js-shown', ok);
+      c.classList.toggle('js-hidden', !ok);
+      if (ok) shown++;
+    }
+    cntEl.textContent = shown + '/43';
+    emptyMsg.classList.toggle('show', shown === 0);
+  }
+
+  qEl.addEventListener('input', applySearch);
+  clearBtn.addEventListener('click', function () {
+    qEl.value = '';
+    applySearch();
+    qEl.focus();
+  });
+  for (var r = 0; r < grpRadios.length; r++) {
+    grpRadios[r].addEventListener('change', function () {
+      if (qEl.value) qEl.value = '';
+      setTimeout(applySearch, 0);
+    });
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
